@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eggpig-kitchen-v2';
+const CACHE_NAME = 'eggpig-kitchen-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -25,14 +25,50 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Documents (navigation / .html) and games/ files go to the network first so new
+// games and updates show up right away. Other static assets stay cache-first.
+function isNetworkFirst(request) {
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch (e) {
+    return false;
+  }
+  if (url.origin !== self.location.origin) return false;
+  const path = url.pathname;
+  if (request.mode === 'navigate') return true;
+  if (path.endsWith('/') || path.endsWith('.html')) return true;
+  if (path.endsWith('/sw.js')) return true;
+  return path.indexOf('/games/') !== -1;
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const request = event.request;
+
+  if (isNetworkFirst(request)) {
+    event.respondWith(
+      fetch(request).then((res) => {
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return res;
+      }).catch(() =>
+        caches.match(request).then((cached) => cached || caches.match('./index.html'))
+      )
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(request).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+      return fetch(request).then((res) => {
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
         return res;
       }).catch(() => caches.match('./index.html'));
     })
