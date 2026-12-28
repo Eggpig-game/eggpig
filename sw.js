@@ -1,7 +1,8 @@
-const CACHE_NAME = 'eggpig-kitchen-v1';
+const CACHE_NAME = 'eggpig-kitchen-v2';
 const ASSETS = [
   './',
   './index.html',
+  './game.html',
   './manifest.json',
   './eggpig.jpg',
   './fail_boom.gif',
