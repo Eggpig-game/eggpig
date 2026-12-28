@@ -1,0 +1,2443 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>에그피그의 쿡쿡 키친</title>
+<style>
+/*
+ * Visual exploration (own-look):
+ * 1) 햇살 드는 따뜻한 원목 도마 주방 — 에그피그 원본 배경(#e2cfb5)과 닮은 베이지·크림·버터우드 톤 + 단호박 오렌지(#e66f1f)·허브 그린(#4c9655).
+ * 2) 스테인리스 레스토랑 주방 패스 — 차가운 실버 메탈과 네온 주문 전광판.
+ * 3) 체커보드 비스트로 테이블보 — 빨강·흰색 격자 천과 와인색 메뉴 보드.
+ *
+ * Chosen: (1) 햇살 드는 따뜻한 원목 도마 주방.
+ * 에그피그 원본 이미지(eggpig.jpg)를 무수정으로 녹여내고,
+ * 난이도·레벨 맵·보상 코인·주방 컬렉션이 자연스럽게 어우러지게 설계했다.
+ */
+
+:root {
+  --bg: #e5d3ba;
+  --cream: #fdf7ee;
+  --cream-2: #f6ebd9;
+  --wood: #c39667;
+  --wood-dark: #9b7046;
+  --wood-light: #d9b489;
+  --ink: #442c1d;
+  --ink-soft: #75533e;
+  --orange: #e66f1f;
+  --orange-dark: #b95010;
+  --green: #4c9655;
+  --gold: #d99b18;
+  --gold-bg: #fff3c7;
+  --red: #d95248;
+  --tile-bg: #fffaf2;
+  --tile-shadow: rgba(94, 58, 28, 0.22);
+  --font-display: 'Jua', 'Pretendard', sans-serif;
+  --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 18% 8%, rgba(255, 250, 238, 0.65) 0%, transparent 45%),
+    radial-gradient(circle at 86% 90%, rgba(217, 174, 128, 0.45) 0%, transparent 50%);
+}
+
+.app {
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: calc(8px + var(--safe-t)) 12px calc(104px + var(--safe-b));
+  position: relative;
+}
+
+/* Header: Eggpig original image untouched */
+.chef-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--cream);
+  border: 2px solid rgba(155, 112, 70, 0.22);
+  border-radius: 20px;
+  padding: 8px 10px;
+  box-shadow: 0 4px 14px rgba(84, 52, 26, 0.08);
+  margin-bottom: 8px;
+}
+
+.eggpig-frame {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: #e1ccb1;
+  border: 2px solid rgba(155, 112, 70, 0.25);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eggpig-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.chef-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.chef-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.chef-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.level-pill {
+  appearance: none;
+  border: none;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  color: #fff;
+  background: var(--orange);
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--orange-dark);
+}
+.level-pill:active { transform: translateY(1px); box-shadow: none; }
+
+.chef-bubble {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  background: var(--cream-2);
+  border-radius: 11px;
+  padding: 4px 8px;
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+}
+
+.chef-stats-mini {
+  display: flex;
+  gap: 9px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  flex-wrap: wrap;
+}
+.chef-stats-mini span b { color: var(--ink); }
+
+/* Views */
+.view {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+.view.active { display: flex; }
+
+/* Difficulty strip */
+.diff-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) auto;
+  gap: 5px;
+  align-items: center;
+}
+
+.diff-btn {
+  appearance: none;
+  border: 1.5px solid rgba(155, 112, 70, 0.25);
+  background: var(--cream);
+  color: var(--ink-soft);
+  border-radius: 12px;
+  min-height: 34px;
+  padding: 4px 6px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.diff-btn.active {
+  background: var(--ink);
+  color: var(--cream);
+  border-color: var(--ink);
+}
+.diff-btn.hard.active {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.tier-pill {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--green);
+  border-radius: 999px;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+.tier-pill.t2 { background: #2d86c4; }
+.tier-pill.t3 { background: var(--orange-dark); }
+.tier-pill.t4 { background: var(--red); }
+.tier-pill.t5 { background: #6b21a8; }
+.streak-pill {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--orange-dark);
+  background: #fff2db;
+  border: 1.5px solid rgba(232, 130, 31, 0.35);
+  border-radius: 999px;
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+.timer-pill {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink);
+  background: #f6efe4;
+  border: 1.5px solid rgba(155, 112, 70, 0.25);
+  border-radius: 999px;
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+.timer-pill.low {
+  color: #fff;
+  background: var(--red);
+  border-color: var(--red);
+  animation: pulseWarn 0.7s ease-in-out infinite alternate;
+}
+.map-btn {
+  appearance: none;
+  border: 1.5px solid rgba(155, 112, 70, 0.3);
+  background: var(--gold-bg);
+  color: var(--ink);
+  border-radius: 12px;
+  min-height: 34px;
+  padding: 4px 10px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Play HUD */
+.hud-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.goals-box {
+  background: var(--cream);
+  border: 2px solid rgba(155, 112, 70, 0.22);
+  border-radius: 18px;
+  padding: 6px 9px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 3px 10px rgba(84, 52, 26, 0.06);
+  min-width: 0;
+}
+
+.goals-label {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.goal-chips {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.goal-chips::-webkit-scrollbar { display: none; }
+
+.goal-chip {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--cream-2);
+  border: 1.5px solid rgba(155, 112, 70, 0.2);
+  border-radius: 13px;
+  padding: 3px 7px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.goal-chip.done {
+  background: #dff3df;
+  border-color: var(--green);
+  color: #24612c;
+}
+.goal-chip.locked {
+  background: #e9dfd1;
+  border-color: rgba(155, 112, 70, 0.35);
+  color: var(--ink-soft);
+  opacity: 0.72;
+}
+.goal-chip.gate {
+  border-color: var(--orange);
+  background: #fff2db;
+}
+.goal-chip .g-tag {
+  font-size: 10px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  color: var(--orange-dark);
+}
+.goal-chip .g-icon {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.moves-box {
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: 18px;
+  padding: 4px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 62px;
+  box-shadow: 0 4px 10px rgba(68, 44, 29, 0.2);
+}
+.moves-box.warn {
+  background: var(--red);
+  animation: pulseWarn 0.9s ease-in-out infinite;
+}
+@keyframes pulseWarn {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+.moves-box small { font-size: 10px; opacity: 0.85; font-weight: 600; }
+.moves-box strong { font-family: var(--font-display); font-size: 22px; line-height: 1.05; }
+
+/* Score & Progress bar */
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.score-text {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.star-track {
+  flex: 1;
+  height: 11px;
+  background: rgba(155, 112, 70, 0.22);
+  border-radius: 999px;
+  position: relative;
+}
+
+.star-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f2be42, #e66f1f);
+  transition: width 0.28s ease;
+}
+
+.star-mark {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  line-height: 1;
+  filter: grayscale(1) opacity(0.45);
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+.star-mark.lit { filter: none; transform: translate(-50%, -50%) scale(1.25); }
+
+.combo-badge {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%) scale(0.8);
+  background: var(--orange);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 14px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(185, 80, 16, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.combo-badge.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+/* Cutting board Match-3 Grid */
+.board-wrap {
+  position: relative;
+  width: min(100%, 44dvh, 400px);
+  margin: 0 auto;
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(160deg, var(--wood-light) 0%, var(--wood) 65%, var(--wood-dark) 100%);
+  border-radius: 22px;
+  padding: 8px;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 245, 225, 0.45),
+    inset 0 -4px 8px rgba(84, 52, 26, 0.32),
+    0 10px 22px rgba(84, 52, 26, 0.22);
+  touch-action: none;
+  flex-shrink: 0;
+}
+.board-wrap.shake { animation: boardShake 0.22s ease; }
+@keyframes boardShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+.board-wrap.booster-mode {
+  box-shadow: 0 0 0 4px var(--orange), 0 10px 24px rgba(230, 111, 31, 0.35);
+}
+
+.board {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3.5px;
+  position: relative;
+}
+
+.cell {
+  background: rgba(255, 247, 232, 0.56);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.cell.alt { background: rgba(255, 241, 217, 0.42); }
+.cell.ice-1 {
+  background: linear-gradient(145deg, #d7f2ff 0%, #a9dcf7 100%);
+  box-shadow: inset 0 0 0 2px #7ec4ea;
+}
+.cell.ice-2 {
+  background: linear-gradient(145deg, #a7e1ff 0%, #6abbe8 100%);
+  box-shadow: inset 0 0 0 2.5px #3d98cc;
+}
+.cell.ice-1::after, .cell.ice-2::after {
+  content: '❄';
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: 9px;
+  line-height: 1;
+  color: #1c6b99;
+  pointer-events: none;
+  z-index: 4;
+}
+.cell.ice-2::after { content: '❄2'; font-weight: 800; }
+.cell.selected {
+  background: #fff3c7;
+  box-shadow: 0 0 0 2.5px var(--orange), 0 4px 10px rgba(230, 111, 31, 0.3);
+  transform: scale(1.06);
+  z-index: 5;
+}
+.cell.hint { animation: hintWiggle 0.9s ease-in-out infinite; }
+@keyframes hintWiggle {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); box-shadow: 0 0 0 2px rgba(230, 111, 31, 0.65); }
+}
+
+.tile {
+  width: 90%;
+  height: 90%;
+  border-radius: 10px;
+  background: var(--tile-bg);
+  box-shadow: 0 2.5px 0 var(--tile-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+}
+.tile svg { width: 82%; height: 82%; display: block; }
+
+.tile.sp-row::after, .tile.sp-col::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 8px;
+  border: 2px solid var(--orange);
+  pointer-events: none;
+}
+.tile.sp-row::before {
+  content: '↔';
+  position: absolute;
+  bottom: -2px;
+  right: 1px;
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--orange-dark);
+  background: #fff3c7;
+  border-radius: 5px;
+  padding: 0 3px;
+  line-height: 1.2;
+}
+.tile.sp-col::before {
+  content: '↕';
+  position: absolute;
+  bottom: -2px;
+  right: 1px;
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--orange-dark);
+  background: #fff3c7;
+  border-radius: 5px;
+  padding: 0 3px;
+  line-height: 1.2;
+}
+.tile.sp-bomb::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 8px;
+  border: 2.5px dashed var(--red);
+  pointer-events: none;
+}
+.tile.sp-bomb::before {
+  content: '펑';
+  position: absolute;
+  bottom: -2px;
+  right: 0;
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: #fff;
+  background: var(--red);
+  border-radius: 5px;
+  padding: 0 4px;
+  line-height: 1.25;
+}
+.tile.sp-color {
+  background: radial-gradient(circle at 35% 30%, #fff8d6 0%, #ffd55c 45%, #ef8d28 100%);
+  box-shadow: 0 3px 0 #b86016, 0 0 12px rgba(242, 190, 66, 0.7);
+}
+.tile.popping { transform: scale(0.15) rotate(16deg); opacity: 0; }
+.tile.falling { animation: dropIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes dropIn {
+  0% { transform: translateY(-24px) scale(0.88); opacity: 0.5; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.float-pop {
+  position: fixed;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--orange-dark);
+  text-shadow: 0 2px 0 #fff;
+  z-index: 90;
+  animation: floatUp 0.75s ease-out forwards;
+}
+@keyframes floatUp {
+  0% { transform: translate(-50%, 0) scale(0.9); opacity: 1; }
+  100% { transform: translate(-50%, -44px) scale(1.15); opacity: 0; }
+}
+
+/* Booster bar (4 buttons: spatula, bomb, shuffle, restart) */
+.booster-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: min(100%, 400px);
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.booster-btn {
+  appearance: none;
+  border: 2px solid rgba(155, 112, 70, 0.28);
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 6px 4px;
+  min-height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  line-height: 1.1;
+  box-shadow: 0 3px 0 rgba(155, 112, 70, 0.25);
+  cursor: pointer;
+}
+.booster-btn:active { transform: translateY(2px); box-shadow: none; }
+.booster-btn.active { background: #ffe9c8; border-color: var(--orange); color: var(--orange-dark); }
+.booster-btn:disabled { opacity: 0.45; cursor: default; }
+.booster-btn small { font-family: var(--font-body); font-size: 10.5px; font-weight: 700; color: var(--ink-soft); }
+
+.booster-hint {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--orange-dark);
+  background: #fff3d6;
+  border-radius: 10px;
+  padding: 5px 10px;
+  width: min(100%, 400px);
+  margin: 0 auto;
+}
+.booster-hint:empty { display: none; }
+
+/* Panels */
+.panel {
+  background: var(--cream);
+  border: 2px solid rgba(155, 112, 70, 0.22);
+  border-radius: 20px;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(84, 52, 26, 0.07);
+}
+.panel h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Coin Shop strip inside Cook view */
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.shop-item {
+  background: var(--cream-2);
+  border: 1.5px solid rgba(155, 112, 70, 0.22);
+  border-radius: 14px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.shop-item .s-title { font-family: var(--font-display); font-size: 13.5px; color: var(--ink); }
+.shop-item .s-own { font-size: 11px; color: var(--ink-soft); font-weight: 600; }
+.buy-btn {
+  appearance: none;
+  border: none;
+  border-radius: 10px;
+  padding: 6px 10px;
+  width: 100%;
+  min-height: 34px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  color: #fff;
+  background: var(--gold);
+  box-shadow: 0 2px 0 #a97610;
+  cursor: pointer;
+}
+.buy-btn:disabled { background: #c5b39d; box-shadow: none; cursor: default; }
+
+/* Pantry */
+.pantry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.pantry-item {
+  background: var(--cream-2);
+  border: 1.5px solid rgba(155, 112, 70, 0.18);
+  border-radius: 14px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.pantry-item .p-svg { width: 32px; height: 32px; }
+.pantry-item span { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+.pantry-item strong { font-family: var(--font-display); font-size: 16px; color: var(--ink); }
+
+/* Recipes */
+.recipe-list { display: flex; flex-direction: column; gap: 9px; }
+.recipe-card {
+  background: var(--cream-2);
+  border: 2px solid rgba(155, 112, 70, 0.18);
+  border-radius: 16px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.recipe-card.ready { background: #fff7e6; border-color: var(--orange); }
+.recipe-emoji {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+.recipe-info { flex: 1; min-width: 0; }
+.recipe-name { font-family: var(--font-display); font-size: 15.5px; color: var(--ink); }
+.recipe-reward { font-size: 11.5px; color: var(--ink-soft); margin-top: 2px; }
+.recipe-reqs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.req-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--cream);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--red);
+}
+.req-pill.ok { color: var(--green); }
+.req-pill svg { width: 14px; height: 14px; }
+
+.cook-btn {
+  appearance: none;
+  border: none;
+  border-radius: 13px;
+  padding: 10px 12px;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: #fff;
+  background: var(--orange);
+  box-shadow: 0 3px 0 var(--orange-dark);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cook-btn:disabled { background: #c5b39d; box-shadow: none; cursor: default; }
+
+/* Book & Relics */
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.book-card {
+  background: var(--cream-2);
+  border: 1.5px solid rgba(155, 112, 70, 0.18);
+  border-radius: 16px;
+  padding: 10px 8px;
+  text-align: center;
+}
+.book-card.locked { opacity: 0.58; }
+.book-card.unlocked { background: #fff9e8; border-color: var(--gold); }
+.book-card .b-em { font-size: 32px; line-height: 1.2; }
+.book-card .b-name { font-family: var(--font-display); font-size: 14.5px; margin-top: 3px; color: var(--ink); }
+.book-card .b-cnt { font-size: 11.5px; color: var(--ink-soft); margin-top: 2px; line-height: 1.3; }
+
+/* Stage Map Grid inside Modal */
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 10px 0 14px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.stage-node {
+  appearance: none;
+  border: 2px solid rgba(155, 112, 70, 0.25);
+  background: var(--cream-2);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  cursor: pointer;
+}
+.stage-node.current { border-color: var(--orange); background: #ffe9c8; }
+.stage-node.locked { opacity: 0.42; cursor: default; }
+.stage-node small { font-size: 10px; letter-spacing: 0.2px; }
+.stage-node .st-badge {
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--orange-dark);
+  background: #fff2db;
+  border-radius: 6px;
+  padding: 0 4px;
+  line-height: 1.3;
+}
+
+/* Guide */
+.guide-block { font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+.guide-block strong { color: var(--ink); }
+.guide-list { margin: 6px 0 0; padding-left: 18px; }
+.guide-list li { margin-bottom: 6px; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+.compare-table th, .compare-table td {
+  text-align: left;
+  padding: 7px 6px;
+  border-bottom: 1px solid rgba(155, 112, 70, 0.2);
+  vertical-align: top;
+}
+.compare-table th { font-family: var(--font-display); font-weight: 400; color: var(--ink); font-size: 13px; }
+
+/* Bottom Navigation */
+.tab-bar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 100%;
+  max-width: 480px;
+  background: #fdf7ee;
+  border-top: 2px solid rgba(155, 112, 70, 0.22);
+  padding: 6px 10px calc(10px + var(--safe-b));
+  box-shadow: 0 -4px 16px rgba(84, 52, 26, 0.1);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  z-index: 60;
+}
+.tab-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  border-radius: 14px;
+  min-height: 48px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 12px;
+  cursor: pointer;
+  position: relative;
+}
+.tab-btn.active { background: #f5dfc1; color: var(--orange-dark); }
+.tab-btn .t-ic { font-size: 18px; line-height: 1; }
+.tab-dot {
+  position: absolute;
+  top: 6px;
+  right: 18px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+  display: none;
+}
+.tab-dot.show { display: block; }
+
+/* Modal overlay */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(54, 34, 20, 0.56);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 120;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  width: 100%;
+  max-width: 350px;
+  background: var(--cream);
+  border: 3px solid var(--wood);
+  border-radius: 26px;
+  padding: 18px 16px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(45, 25, 10, 0.35);
+}
+.modal-card h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 22px; font-weight: 400; color: var(--ink); }
+.modal-stars { font-size: 28px; margin: 4px 0 6px; letter-spacing: 3px; }
+.modal-desc { font-size: 13.5px; color: var(--ink-soft); line-height: 1.5; margin: 0 0 12px; white-space: pre-line; }
+.reward-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.reward-pill {
+  background: #fff3c7;
+  border: 1.5px solid var(--gold);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.modal-boom {
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid rgba(155, 112, 70, 0.25);
+  margin: 4px 0 10px;
+  background: #2b1d14;
+}
+.modal-boom img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.modal-btn-row { display: flex; gap: 8px; }
+.primary-btn {
+  flex: 1;
+  appearance: none;
+  border: none;
+  border-radius: 15px;
+  min-height: 46px;
+  padding: 10px 12px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: #fff;
+  background: var(--orange);
+  box-shadow: 0 4px 0 var(--orange-dark);
+  cursor: pointer;
+}
+.primary-btn:active { transform: translateY(2px); box-shadow: none; }
+.ghost-btn {
+  appearance: none;
+  border: 2px solid rgba(155, 112, 70, 0.32);
+  background: var(--cream-2);
+  color: var(--ink);
+  border-radius: 15px;
+  min-height: 46px;
+  padding: 10px 12px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+@media (max-height: 760px) {
+  .chef-header { padding: 6px 8px; margin-bottom: 6px; gap: 8px; }
+  .eggpig-frame { width: 54px; height: 54px; }
+  .chef-title { font-size: 16.5px; }
+  .chef-bubble { font-size: 11.5px; padding: 3px 7px; min-height: 22px; }
+  .view { gap: 6px; }
+  .board-wrap { width: min(100%, 42dvh, 360px); padding: 6px; border-radius: 18px; }
+  .booster-btn { min-height: 44px; padding: 5px 3px; font-size: 11.5px; }
+}
+
+@media (min-width: 720px) {
+  .app, .tab-bar { max-width: 520px; }
+}
+</style>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="에그피그 키친">
+<meta name="theme-color" content="#f5e6cf">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-512.png">
+</head>
+<body>
+<div class="app">
+  <!-- Eggpig Chef Header (Original Image Unchanged) -->
+  <header class="chef-header">
+    <div class="eggpig-frame">
+      <img src="eggpig.jpg" alt="에그피그 셰프">
+    </div>
+    <div class="chef-meta">
+      <div class="chef-title-row">
+        <h1 class="chef-title">에그피그의 쿡쿡 키친</h1>
+        <button class="level-pill" id="levelPill" type="button">스테이지 1 ▾</button>
+      </div>
+      <div class="chef-bubble" id="chefBubble">오늘도 맛있는 재료를 모아 볼까요?</div>
+      <div class="chef-stats-mini">
+        <span>🪙 <b id="statCoins">0</b></span>
+        <span>⭐ <b id="statStars">0</b></span>
+        <span>👨‍🍳 <b id="statChef">0</b>P</span>
+        <span>🏆 <b id="statBest">0</b></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: MATCH-3 PUZZLE -->
+  <main class="view active" id="view-play">
+    <div class="diff-strip">
+      <span class="tier-pill" id="tierPill">입문</span>
+      <span class="streak-pill" id="streakPill">🔥 0연승</span>
+      <span class="timer-pill" id="timerPill" style="display:none">⏱️ 90초</span>
+      <button class="map-btn" id="btnStageMap" type="button">맵 보기</button>
+    </div>
+
+    <div class="hud-bar">
+      <div class="goals-box">
+        <span class="goals-label">주문</span>
+        <div class="goal-chips" id="goalChips"></div>
+      </div>
+      <div class="moves-box" id="movesBox">
+        <small>이동</small>
+        <strong id="movesLeft">18</strong>
+      </div>
+    </div>
+
+    <div class="progress-row">
+      <span class="score-text" id="scoreText">0점</span>
+      <div class="star-track">
+        <div class="star-fill" id="starFill"></div>
+        <span class="star-mark" id="st1" style="left:45%">⭐</span>
+        <span class="star-mark" id="st2" style="left:75%">⭐</span>
+        <span class="star-mark" id="st3" style="left:98%">⭐</span>
+      </div>
+    </div>
+
+    <div class="board-wrap" id="boardWrap">
+      <div class="combo-badge" id="comboBadge">2연속 콤보!</div>
+      <div class="board" id="board"></div>
+    </div>
+
+    <div class="booster-hint" id="boosterHint"></div>
+
+    <div class="booster-bar">
+      <button class="booster-btn" id="btnSpatula" type="button">
+        <span>뒤집개</span>
+        <small id="cntSpatula">2개</small>
+      </button>
+      <button class="booster-btn" id="btnBomb" type="button">
+        <span>냄비폭탄</span>
+        <small id="cntBomb">1개</small>
+      </button>
+      <button class="booster-btn" id="btnShuffle" type="button">
+        <span>섞기</span>
+        <small id="cntShuffle">2개</small>
+      </button>
+      <button class="booster-btn" id="btnRestart" type="button">
+        <span>다시시작</span>
+        <small>현재 판</small>
+      </button>
+    </div>
+  </main>
+
+  <!-- VIEW 2: COOK / PANTRY / COIN SHOP -->
+  <section class="view" id="view-cook">
+    <div class="panel">
+      <h2>
+        <span>🪙 코인 상점</span>
+        <span id="shopCoins" style="font-size:13px;color:var(--gold)">보유 0</span>
+      </h2>
+      <div class="shop-grid">
+        <div class="shop-item">
+          <div class="s-title">뒤집개 +1</div>
+          <div class="s-own" id="shopOwnSpatula">보유 2</div>
+          <button class="buy-btn" id="buySpatula" type="button">60 코인</button>
+        </div>
+        <div class="shop-item">
+          <div class="s-title">냄비폭탄 +1</div>
+          <div class="s-own" id="shopOwnBomb">보유 1</div>
+          <button class="buy-btn" id="buyBomb" type="button">90 코인</button>
+        </div>
+        <div class="shop-item">
+          <div class="s-title">섞기 +1</div>
+          <div class="s-own" id="shopOwnShuffle">보유 2</div>
+          <button class="buy-btn" id="buyShuffle" type="button">50 코인</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>
+        <span>🧺 에그피그 재료 창고</span>
+        <span style="font-size:12px;font-family:var(--font-body);color:var(--ink-soft)">누적 수집</span>
+      </h2>
+      <div class="pantry-grid" id="pantryGrid"></div>
+    </div>
+
+    <div class="panel">
+      <h2>
+        <span>🍳 레시피 요리하기</span>
+        <span style="font-size:12px;font-family:var(--font-body);color:var(--ink-soft)">코인 + 찬스 보상</span>
+      </h2>
+      <div class="recipe-list" id="recipeList"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: RECIPE BOOK & KITCHEN COLLECTION -->
+  <section class="view" id="view-book">
+    <div class="panel">
+      <h2>
+        <span>🏆 주방 아이템 컬렉션</span>
+        <span id="relicProgress" style="font-size:13px;color:var(--orange-dark)">0 / 6 획득</span>
+      </h2>
+      <div class="book-grid" id="relicGrid"></div>
+    </div>
+
+    <div class="panel">
+      <h2>
+        <span>📖 요리 도감</span>
+        <span id="bookProgress" style="font-size:13px;color:var(--orange-dark)">0 / 8 완성</span>
+      </h2>
+      <div class="book-grid" id="bookGrid"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: GUIDE & BENCHMARK -->
+  <section class="view" id="view-guide">
+    <div class="panel guide-block">
+      <h2><span>🎮 조작 & 난이도·보상</span></h2>
+      <ul class="guide-list">
+        <li><strong>자동 난이도 상승</strong>: 레벨이 오를수록 <b>입문 → 보통 → 숙련 → 도전 → 마스터</b>로 자동 전환되며 이동 수·목표량·제한 시간이 점점 빡빡해져요.</li>
+        <li><strong>스피드 타이머 (⏱️)</strong>: 4스테이지부터 제한 시간이 켜지고 레벨마다 짧아져요. 시간이 0이 되면 프라이팬이 폭발해요!</li>
+        <li><strong>연승 보너스 (🔥)</strong>: 연속 클리어할수록 <b>+10 × 연승 코인</b>이 추가돼요. 3연승이면 <b>불꽃 양념통</b> 해금!</li>
+        <li><strong>2단계 연쇄 미션 (🔒→🔓)</strong>: 3·6·9·12·15·18… 스테이지! <b>열쇠 재료</b>를 먼저 다 모아야 잠겨 있던 추가 미션이 열려요.</li>
+        <li><strong>얼음 칸 기믹 (❄️)</strong>: 4스테이지부터 얼음이 깔린 칸(1~2겹)을 매칭·폭탄으로 녹여야 해요.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="tab-bar" aria-label="하단 메뉴">
+  <button class="tab-btn active" data-tab="play" type="button">
+    <span class="t-ic">🧩</span><span>퍼즐</span>
+  </button>
+  <button class="tab-btn" data-tab="cook" type="button">
+    <span class="t-ic">🍳</span><span>주방</span>
+    <span class="tab-dot" id="cookDot"></span>
+  </button>
+  <button class="tab-btn" data-tab="book" type="button">
+    <span class="t-ic">🏆</span><span>컬렉션</span>
+    <span class="tab-dot" id="relicDot"></span>
+  </button>
+  <button class="tab-btn" data-tab="guide" type="button">
+    <span class="t-ic">📘</span><span>안내</span>
+  </button>
+</nav>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-card">
+    <h3 id="modalTitle">스테이지 클리어!</h3>
+    <div class="modal-stars" id="modalStars">⭐⭐⭐</div>
+    <p class="modal-desc" id="modalDesc"></p>
+    <div class="reward-pills" id="modalRewards"></div>
+    <div id="modalExtra"></div>
+    <div class="modal-btn-row" id="modalBtns"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SIZE = 7;
+  const TYPES = ['pumpkin', 'tomato', 'egg', 'cheese', 'broccoli', 'carrot'];
+
+  const TYPE_INFO = {
+    pumpkin:  { name: '단호박' },
+    tomato:   { name: '토마토' },
+    egg:      { name: '계란' },
+    cheese:   { name: '치즈' },
+    broccoli: { name: '브로콜리' },
+    carrot:   { name: '당근' }
+  };
+
+  const DIFF_CFG = {
+    easy:   { label: '쉬움', moveDelta: 3,  goalMul: 0.9,  scoreMul: 0.9,  coinMul: 0.9, chestBonus: 0.15 },
+    normal: { label: '보통', moveDelta: -1, goalMul: 1.15, scoreMul: 1.15, coinMul: 1.0, chestBonus: 0.2 },
+    hard:   { label: '도전', moveDelta: -4, goalMul: 1.4,  scoreMul: 1.35, coinMul: 1.8, chestBonus: 0.5 }
+  };
+
+  const SVG = {
+    pumpkin: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M31 16c0-6 5-9 9-8-2 3-3 5-3 9z" fill="#4f8e3d"/>
+      <ellipse cx="22" cy="37" rx="13" ry="16" fill="#eb7219"/>
+      <ellipse cx="42" cy="37" rx="13" ry="16" fill="#eb7219"/>
+      <ellipse cx="32" cy="38" rx="13" ry="18" fill="#ff8f2b"/>
+      <path d="M26 24c-3 7-3 19 0 26M38 24c3 7 3 19 0 26" stroke="#cc5810" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="27" cy="28" rx="3" ry="5" fill="#ffd299" opacity="0.65"/>
+    </svg>`,
+    tomato: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="36" r="20" fill="#e0463a"/>
+      <circle cx="32" cy="36" r="17" fill="#ef5a4a"/>
+      <path d="M32 13l4 6 8-2-5 6 4 6-7-3-4 5-4-5-7 3 4-6-5-6 8 2z" fill="#4b9444"/>
+      <ellipse cx="23" cy="30" rx="4" ry="7" transform="rotate(-18 23 30)" fill="#ffaba2" opacity="0.65"/>
+    </svg>`,
+    egg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 10c12 0 20 18 20 30 0 11-9 18-20 18s-20-7-20-18c0-12 8-30 20-30z" fill="#fff3dc" stroke="#d8b989" stroke-width="3"/>
+      <circle cx="32" cy="39" r="10.5" fill="#f7b729"/>
+      <circle cx="28.5" cy="35.5" r="3.2" fill="#ffe48f"/>
+    </svg>`,
+    cheese: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M8 44L34 15l22 14v19L8 44z" fill="#ffd447" stroke="#c98e12" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M8 44l48 4v-19L8 44z" fill="#f0b422" opacity="0.35"/>
+      <path d="M8 44l26-29 22 14" fill="none" stroke="#ffe98f" stroke-width="2.5"/>
+      <circle cx="26" cy="37" r="4.2" fill="#d99414"/>
+      <circle cx="42" cy="38" r="5" fill="#d99414"/>
+      <circle cx="35" cy="27" r="3" fill="#d99414"/>
+    </svg>`,
+    broccoli: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M26 36h12l3 18c0 2-2 3-9 3s-9-1-9-3l3-18z" fill="#9ccf69" stroke="#5b8b38" stroke-width="2.5"/>
+      <circle cx="20" cy="28" r="11" fill="#3f8f47"/>
+      <circle cx="44" cy="28" r="11" fill="#3f8f47"/>
+      <circle cx="32" cy="21" r="13" fill="#54a85a"/>
+      <circle cx="28" cy="17" r="4" fill="#88d483" opacity="0.65"/>
+      <circle cx="39" cy="26" r="3.2" fill="#88d483" opacity="0.5"/>
+    </svg>`,
+    carrot: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M40 16c4-6 10-8 14-5-2 5-6 8-10 9z" fill="#4f9b49"/>
+      <path d="M36 14c1-6 4-10 8-9-1 5-3 9-5 11z" fill="#63b558"/>
+      <path d="M36 18l10 10L19 54c-3 3-8-2-5-5L36 18z" fill="#f36f21" stroke="#b9480c" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M29 29l5 5M22 38l4 4" stroke="#b9480c" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>`,
+    color: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="21" fill="#ffbe33" stroke="#fff3c4" stroke-width="3"/>
+      <path d="M32 14l4.8 11.4L49 26.5l-9.3 8 2.8 12-10.5-6.4L21.5 46.5l2.8-12-9.3-8 12.2-1.1z" fill="#fff7da"/>
+    </svg>`
+  };
+
+  const RECIPES = [
+    { id: 'pumpkin_soup',    name: '단호박 크림 스프',   emoji: '🎃', pts: 150, coins: 40, reward: '뒤집개 +1', rewardType: 'spatula', req: { pumpkin: 14, egg: 8 } },
+    { id: 'fluffy_omelet',   name: '폭신 계란 오믈렛',   emoji: '🍳', pts: 180, coins: 45, reward: '섞기 +1',   rewardType: 'shuffle', req: { egg: 16, tomato: 12 } },
+    { id: 'tomato_pasta',    name: '토마토 치즈 파스타', emoji: '🍝', pts: 220, coins: 55, reward: '뒤집개 +1', rewardType: 'spatula', req: { tomato: 18, cheese: 14 } },
+    { id: 'salad_bowl',      name: '아삭 샐러드 볼',     emoji: '🥗', pts: 210, coins: 50, reward: '섞기 +1',   rewardType: 'shuffle', req: { broccoli: 18, carrot: 14 } },
+    { id: 'pumpkin_risotto', name: '황금 호박 리조또',   emoji: '🥘', pts: 280, coins: 75, reward: '냄비폭탄 +1', rewardType: 'bomb', req: { pumpkin: 22, cheese: 18, egg: 10 } },
+    { id: 'cheese_pizza',    name: '화덕 치즈 피자',     emoji: '🍕', pts: 320, coins: 90, reward: '뒤집개 +1 · 섞기 +1', rewardType: 'both', req: { cheese: 24, tomato: 20, broccoli: 14 } },
+    { id: 'veggie_curry',    name: '특제 야채 카레',     emoji: '🍛', pts: 350, coins: 95, reward: '냄비폭탄 +1 · 섞기 +1', rewardType: 'bomb_shuf', req: { carrot: 24, pumpkin: 22, broccoli: 20 } },
+    { id: 'souffle_cake',    name: '에그피그 수플레',    emoji: '🍰', pts: 480, coins: 150, reward: '전 찬스 +1씩', rewardType: 'mega', req: { egg: 30, cheese: 26, pumpkin: 22 } }
+  ];
+
+  const RELICS = [
+    { id: 'gold_spatula',  emoji: '🥄', name: '황금 뒤집개',     cond: '스테이지 5 클리어',          check: s => s.maxLevel >= 6 },
+    { id: 'pumpkin_medal', emoji: '🎃', name: '왕단호박 훈장',   cond: '단호박 120개 누적 수집',     check: s => s.totalPumpkin >= 120 },
+    { id: 'iron_pan',      emoji: '🍳', name: '주물 프라이팬',   cond: '요리 8번 완성',              check: s => s.totalCooked >= 8 },
+    { id: 'chef_hat',      emoji: '👨‍🍳', name: '마스터 셰프 모자', cond: '별 25개 달성',              check: s => s.totalStars >= 25 },
+    { id: 'spice_shaker',  emoji: '🌶️', name: '불꽃 양념통',     cond: '3연승 달성',                 check: s => s.bestStreak >= 3 },
+    { id: 'eggpig_trophy', emoji: '🏆', name: '에그피그 트로피', cond: '요리 도감 8종 전체 완성',    check: s => RECIPES.filter(r => (s.cooked[r.id] || 0) > 0).length >= 8 }
+  ];
+
+  const lsGetInt = (k, d) => {
+    const v = localStorage.getItem(k);
+    if (v === null) return d;
+    const n = parseInt(v, 10);
+    return Number.isFinite(n) ? n : d;
+  };
+  const lsGetStr = (k, d) => {
+    const v = localStorage.getItem(k);
+    return v === null ? d : v;
+  };
+  const lsSet = (k, v) => {
+    try { localStorage.setItem(k, String(v)); } catch (_) {}
+  };
+
+  const state = {
+    level: lsGetInt('eggpig_level', 1),
+    maxLevel: lsGetInt('eggpig_max_level', lsGetInt('eggpig_level', 1)),
+    diff: lsGetStr('eggpig_diff', 'normal'),
+    bestScore: lsGetInt('eggpig_best_score', 0),
+    totalStars: lsGetInt('eggpig_stars', 0),
+    chefPts: lsGetInt('eggpig_chef_pts', 0),
+    coins: lsGetInt('eggpig_coins', 40),
+    spatula: lsGetInt('eggpig_spatula', 2),
+    bomb: lsGetInt('eggpig_bomb', 1),
+    shuffle: lsGetInt('eggpig_shuffle', 2),
+    clears: lsGetInt('eggpig_clears', 0),
+    hardClears: lsGetInt('eggpig_hard_clears', 0),
+    streak: lsGetInt('eggpig_streak', 0),
+    bestStreak: lsGetInt('eggpig_best_streak', 0),
+    totalPumpkin: lsGetInt('eggpig_tot_pumpkin', 0),
+    totalCooked: lsGetInt('eggpig_tot_cooked', 0),
+    inv: {},
+    cooked: {},
+    relics: {}
+  };
+  if (!DIFF_CFG[state.diff]) state.diff = 'normal';
+  TYPES.forEach(t => { state.inv[t] = lsGetInt('eggpig_inv_' + t, 0); });
+  RECIPES.forEach(r => { state.cooked[r.id] = lsGetInt('eggpig_cooked_' + r.id, 0); });
+  RELICS.forEach(rl => { state.relics[rl.id] = lsGetInt('eggpig_relic_' + rl.id, 0); });
+
+  let board = [];
+  let ice = []; // 0, 1, 2 layers per cell
+  let isGateStage = false;
+  let gateType = null;
+  let gateUnlocked = false;
+  let iceGoalNeed = 0;
+  let selected = null;
+  let busy = false;
+  let boosterMode = null; // 'spatula' | 'bomb' | null
+  let score = 0;
+  let moves = 18;
+  let stageTargetScore = 1000;
+  let goals = {};
+  let idleTimer = null;
+  let hintPair = null;
+  let dragStart = null;
+  let activeTab = 'play';
+  let stageEnded = false;
+  let stageTimerId = null;
+  let timeLeft = 0;
+  let currentPool = TYPES.slice(0, 5);
+
+  let audioCtx = null;
+  function tone(freq, dur = 0.08, type = 'sine', gainVal = 0.08) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function isStageGated(lv) { return lv >= 3 && lv % 3 === 0; }
+  function getStageIceCount(lv) {
+    if (lv < 4) return 0;
+    return Math.min(12, 3 + Math.floor((lv - 3) * 1.1));
+  }
+
+  function getTierInfo(lv) {
+    if (lv <= 3) return { label: '입문', cls: '', coinMul: 1.0, chestBonus: 0.15 };
+    if (lv <= 7) return { label: '보통', cls: 't2', coinMul: 1.15, chestBonus: 0.25 };
+    if (lv <= 12) return { label: '숙련', cls: 't3', coinMul: 1.35, chestBonus: 0.35 };
+    if (lv <= 18) return { label: '도전', cls: 't4', coinMul: 1.6, chestBonus: 0.45 };
+    return { label: '마스터', cls: 't5', coinMul: 1.9, chestBonus: 0.55 };
+  }
+  function getStageTimeLimit(lv) {
+    if (lv < 4) return 0;
+    return Math.max(45, 95 - (lv - 4) * 4);
+  }
+  function stopStageTimer() {
+    if (stageTimerId) { clearInterval(stageTimerId); stageTimerId = null; }
+  }
+  function startStageTimer(sec) {
+    stopStageTimer();
+    const pill = $('timerPill');
+    if (!sec) {
+      timeLeft = 0;
+      if (pill) pill.style.display = 'none';
+      return;
+    }
+    timeLeft = sec;
+    if (pill) {
+      pill.style.display = '';
+      pill.textContent = `⏱️ ${timeLeft}초`;
+      pill.classList.toggle('low', timeLeft <= 15);
+    }
+    stageTimerId = setInterval(() => {
+      if (stageEnded) { stopStageTimer(); return; }
+      if (activeTab !== 'play') return;
+      timeLeft -= 1;
+      if (pill) {
+        pill.textContent = `⏱️ ${Math.max(0, timeLeft)}초`;
+        pill.classList.toggle('low', timeLeft <= 15);
+      }
+      if (timeLeft <= 0) {
+        stopStageTimer();
+        triggerFail('시간 종료!', '제한 시간이 지났어요! 더 빠르게 매칭해 보세요.');
+      }
+    }, 1000);
+  }
+
+  function getStageConfig(lv) {
+    const activeTypesCount = lv <= 1 ? 5 : 6;
+    const pool = TYPES.slice(0, activeTypesCount);
+    const baseMoves = Math.max(12, 20 - Math.floor((lv - 1) * 0.65));
+    const gated = isStageGated(lv);
+    const goalCount = gated ? 3 : (lv === 1 ? 2 : 3);
+    const g = {};
+    for (let i = 0; i < goalCount; i++) {
+      const t = pool[(lv - 1 + i * 2) % pool.length];
+      const baseNeed = 9 + Math.min(22, Math.floor((lv - 1) * 1.9)) + (i === 0 ? 4 : 0);
+      g[t] = {
+        need: baseNeed,
+        got: 0,
+        locked: gated && i > 0,
+        isGate: gated && i === 0
+      };
+    }
+    const gType = gated ? pool[(lv - 1) % pool.length] : null;
+    const iceCount = getStageIceCount(lv);
+    const targetScore = Math.round(1100 + lv * 390);
+    return { pool, moves: baseMoves, goals: g, targetScore, gated, gateType: gType, iceCount, timeLimit: getStageTimeLimit(lv) };
+  }
+
+  function countIceLeft() {
+    let n = 0;
+    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (ice[r] && ice[r][c] > 0) n++;
+    return n;
+  }
+
+  const $ = id => document.getElementById(id);
+  const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+  function setBubble(msg) { $('chefBubble').textContent = msg; }
+
+  function canCook(recipe) {
+    return Object.entries(recipe.req).every(([k, need]) => (state.inv[k] || 0) >= need);
+  }
+
+  function checkRelicUnlocks() {
+    const newly = [];
+    RELICS.forEach(rl => {
+      if (!state.relics[rl.id] && rl.check(state)) {
+        state.relics[rl.id] = 1;
+        lsSet('eggpig_relic_' + rl.id, 1);
+        newly.push(rl);
+      }
+    });
+    if (newly.length > 0) $('relicDot').classList.add('show');
+    return newly;
+  }
+
+  function updateHeaderStats() {
+    $('levelPill').textContent = `스테이지 ${state.level} ▾`;
+    $('statCoins').textContent = state.coins;
+    $('statStars').textContent = state.totalStars;
+    $('statChef').textContent = state.chefPts;
+    $('statBest').textContent = state.bestScore;
+    $('cntSpatula').textContent = `${state.spatula}개`;
+    $('cntBomb').textContent = `${state.bomb}개`;
+    $('cntShuffle').textContent = `${state.shuffle}개`;
+    $('btnSpatula').disabled = state.spatula <= 0;
+    $('btnBomb').disabled = state.bomb <= 0;
+    $('btnShuffle').disabled = state.shuffle <= 0;
+
+    $('shopCoins').textContent = `보유 ${state.coins}`;
+    $('shopOwnSpatula').textContent = `보유 ${state.spatula}`;
+    $('shopOwnBomb').textContent = `보유 ${state.bomb}`;
+    $('shopOwnShuffle').textContent = `보유 ${state.shuffle}`;
+    $('buySpatula').disabled = state.coins < 60;
+    $('buyBomb').disabled = state.coins < 90;
+    $('buyShuffle').disabled = state.coins < 50;
+
+    const tier = getTierInfo(state.level);
+    const tp = $('tierPill');
+    if (tp) {
+      tp.textContent = tier.label;
+      tp.className = 'tier-pill' + (tier.cls ? ' ' + tier.cls : '');
+    }
+    const sp = $('streakPill');
+    if (sp) sp.textContent = `🔥 ${state.streak}연승`;
+    $('cookDot').classList.toggle('show', RECIPES.some(canCook));
+  }
+
+  function randType() {
+    return currentPool[Math.floor(Math.random() * currentPool.length)];
+  }
+  function makeCell(type, special = null, falling = false) {
+    return { type, special, falling };
+  }
+
+  function initStage() {
+    const cfg = getStageConfig(state.level);
+    currentPool = cfg.pool;
+    moves = cfg.moves;
+    goals = cfg.goals;
+    stageTargetScore = cfg.targetScore;
+    isGateStage = cfg.gated;
+    gateType = cfg.gateType;
+    gateUnlocked = !cfg.gated;
+    iceGoalNeed = cfg.iceCount;
+    score = 0;
+    selected = null;
+    boosterMode = null;
+    busy = false;
+    stageEnded = false;
+    hintPair = null;
+    startStageTimer(cfg.timeLimit);
+
+    ice = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+    if (cfg.iceCount > 0) {
+      const candidates = [];
+      for (let r = 1; r < SIZE - 1; r++) for (let c = 1; c < SIZE - 1; c++) candidates.push([r, c]);
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+      for (let i = 0; i < Math.min(cfg.iceCount, candidates.length); i++) {
+        const [rr, cc] = candidates[i];
+        ice[rr][cc] = (state.level >= 8 && i % 3 === 0) ? 2 : 1;
+      }
+    }
+
+    board = [];
+    for (let r = 0; r < SIZE; r++) {
+      const row = [];
+      for (let c = 0; c < SIZE; c++) {
+        let t, guard = 0;
+        do {
+          t = randType();
+          guard++;
+        } while (
+          guard < 25 &&
+          ((c >= 2 && row[c - 1].type === t && row[c - 2].type === t) ||
+           (r >= 2 && board[r - 1][c].type === t && board[r - 2][c].type === t))
+        );
+        row.push(makeCell(t));
+      }
+      board.push(row);
+    }
+    if (!findAnyValidMove()) shuffleBoardData();
+
+    $('boardWrap').classList.remove('booster-mode');
+    $('btnSpatula').classList.remove('active');
+    $('btnBomb').classList.remove('active');
+    $('boosterHint').textContent = '';
+
+    updateHUD();
+    renderBoard();
+    updateHeaderStats();
+    if (isGateStage) {
+      setBubble(`스테이지 ${state.level}(2단계 미션)! 먼저 ${TYPE_INFO[gateType].name}을 모아 잠금을 풀어 주세요!`);
+    } else if (iceGoalNeed > 0) {
+      setBubble(`스테이지 ${state.level}(얼음 ${iceGoalNeed}칸)! 주문 재료와 얼음을 모두 정리해 주세요.`);
+    } else {
+      const tl = getStageTimeLimit(state.level);
+      setBubble(`스테이지 ${state.level}(${getTierInfo(state.level).label})${tl ? ` · ${tl}초` : ''} 시작!`);
+    }
+    scheduleHint();
+  }
+
+  function updateHUD() {
+    $('movesLeft').textContent = moves;
+    $('movesBox').classList.toggle('warn', moves <= 5 && !stageEnded);
+    $('scoreText').textContent = `${score.toLocaleString()}점`;
+
+    const pct = Math.min(100, Math.round((score / (stageTargetScore * 1.45)) * 100));
+    $('starFill').style.width = `${pct}%`;
+    $('st1').classList.toggle('lit', score >= stageTargetScore * 0.65);
+    $('st2').classList.toggle('lit', score >= stageTargetScore * 1.05);
+    $('st3').classList.toggle('lit', score >= stageTargetScore * 1.4);
+
+    const chips = $('goalChips');
+    chips.innerHTML = '';
+    Object.entries(goals).forEach(([t, info]) => {
+      const remain = Math.max(0, info.need - info.got);
+      const chip = document.createElement('div');
+      if (info.locked) {
+        chip.className = 'goal-chip locked';
+        chip.innerHTML = `<span>🔒</span><span class="g-icon">${SVG[t]}</span><span>${info.need}</span>`;
+      } else {
+        chip.className = 'goal-chip' + (remain === 0 ? ' done' : (info.isGate ? ' gate' : ''));
+        const badge = (info.isGate && remain > 0) ? '<span class="g-tag">열쇠</span>' : '';
+        chip.innerHTML = `${badge}<span class="g-icon">${SVG[t]}</span><span>${remain === 0 ? '✓' : remain}</span>`;
+      }
+      chips.appendChild(chip);
+    });
+    if (iceGoalNeed > 0) {
+      const iceRem = countIceLeft();
+      const ic = document.createElement('div');
+      ic.className = 'goal-chip' + (iceRem === 0 ? ' done' : '');
+      ic.innerHTML = `<span>❄️</span><span>${iceRem === 0 ? '✓' : iceRem}</span>`;
+      chips.appendChild(ic);
+    }
+  }
+
+  function renderBoard(poppingSet = null) {
+    const el = $('board');
+    el.innerHTML = '';
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const cellData = board[r][c];
+        const cell = document.createElement('div');
+        const iceLv = (ice[r] && ice[r][c]) || 0;
+        cell.className = 'cell' + ((r + c) % 2 === 1 ? ' alt' : '') + (iceLv === 1 ? ' ice-1' : iceLv === 2 ? ' ice-2' : '');
+        cell.dataset.r = r;
+        cell.dataset.c = c;
+        if (selected && selected.r === r && selected.c === c) cell.classList.add('selected');
+        if (hintPair && ((hintPair[0].r === r && hintPair[0].c === c) || (hintPair[1].r === r && hintPair[1].c === c))) {
+          cell.classList.add('hint');
+        }
+        if (cellData) {
+          const tile = document.createElement('div');
+          let cls = 'tile';
+          if (cellData.special === 'row') cls += ' sp-row';
+          if (cellData.special === 'col') cls += ' sp-col';
+          if (cellData.special === 'bomb') cls += ' sp-bomb';
+          if (cellData.special === 'color') cls += ' sp-color';
+          if (poppingSet && poppingSet.has(`${r},${c}`)) cls += ' popping';
+          else if (cellData.falling) cls += ' falling';
+          tile.className = cls;
+          tile.innerHTML = cellData.special === 'color' ? SVG.color : SVG[cellData.type];
+          cell.appendChild(tile);
+          cellData.falling = false;
+        }
+        el.appendChild(cell);
+      }
+    }
+  }
+
+  function spawnFloatText(r, c, text) {
+    const cellEl = $('board').children[r * SIZE + c];
+    if (!cellEl) return;
+    const rect = cellEl.getBoundingClientRect();
+    const d = document.createElement('div');
+    d.className = 'float-pop';
+    d.style.left = `${rect.left + rect.width / 2}px`;
+    d.style.top = `${rect.top + rect.height / 2}px`;
+    d.textContent = text;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 760);
+  }
+
+  function showCombo(n) {
+    const badge = $('comboBadge');
+    if (n < 2) return;
+    const praises = ['좋아요!', '맛있다!', '환상 콤보!', '셰프 실력!'];
+    badge.textContent = `${n}연속! ${praises[Math.min(praises.length - 1, n - 2)]}`;
+    badge.classList.add('show');
+    clearTimeout(showCombo._t);
+    showCombo._t = setTimeout(() => badge.classList.remove('show'), 900);
+  }
+
+  function findMatchGroups() {
+    const runs = [];
+    for (let r = 0; r < SIZE; r++) {
+      let c = 0;
+      while (c < SIZE) {
+        const cur = board[r][c];
+        if (!cur || cur.special === 'color') { c++; continue; }
+        let end = c + 1;
+        while (end < SIZE && board[r][end] && board[r][end].special !== 'color' && board[r][end].type === cur.type) end++;
+        if (end - c >= 3) {
+          const cells = [];
+          for (let k = c; k < end; k++) cells.push({ r, c: k });
+          runs.push({ type: cur.type, dir: 'h', cells });
+        }
+        c = end;
+      }
+    }
+    for (let c = 0; c < SIZE; c++) {
+      let r = 0;
+      while (r < SIZE) {
+        const cur = board[r][c];
+        if (!cur || cur.special === 'color') { r++; continue; }
+        let end = r + 1;
+        while (end < SIZE && board[end][c] && board[end][c].special !== 'color' && board[end][c].type === cur.type) end++;
+        if (end - r >= 3) {
+          const cells = [];
+          for (let k = r; k < end; k++) cells.push({ r: k, c });
+          runs.push({ type: cur.type, dir: 'v', cells });
+        }
+        r = end;
+      }
+    }
+    return runs;
+  }
+
+  function findAnyValidMove() {
+    const dirs = [[0, 1], [1, 0]];
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= SIZE || nc >= SIZE) continue;
+          const a = board[r][c], b = board[nr][nc];
+          if (!a || !b) continue;
+          if (a.special === 'color' || b.special === 'color') return [{ r, c }, { r: nr, c: nc }];
+          swapData(r, c, nr, nc);
+          const ok = findMatchGroups().length > 0;
+          swapData(r, c, nr, nc);
+          if (ok) return [{ r, c }, { r: nr, c: nc }];
+        }
+      }
+    }
+    return null;
+  }
+
+  function clearHint() {
+    clearTimeout(idleTimer);
+    if (hintPair) { hintPair = null; renderBoard(); }
+  }
+
+  function scheduleHint() {
+    clearTimeout(idleTimer);
+    if (stageEnded || activeTab !== 'play') return;
+    idleTimer = setTimeout(() => {
+      if (busy || stageEnded || activeTab !== 'play') return;
+      hintPair = findAnyValidMove();
+      if (hintPair) renderBoard();
+    }, 4200);
+  }
+
+  function swapData(r1, c1, r2, c2) {
+    const tmp = board[r1][c1];
+    board[r1][c1] = board[r2][c2];
+    board[r2][c2] = tmp;
+  }
+
+  function shuffleBoardData() {
+    const flat = [];
+    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (board[r][c]) flat.push(board[r][c]);
+    for (let tries = 0; tries < 20; tries++) {
+      for (let i = flat.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [flat[i], flat[j]] = [flat[j], flat[i]];
+      }
+      let idx = 0;
+      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) { board[r][c] = flat[idx++]; board[r][c].falling = true; }
+      if (findMatchGroups().length === 0 && findAnyValidMove()) return;
+    }
+  }
+
+  function expandSpecials(initialSet) {
+    const toClear = new Set(initialSet);
+    const queue = Array.from(initialSet);
+    const triggered = new Set();
+    while (queue.length > 0) {
+      const key = queue.shift();
+      if (triggered.has(key)) continue;
+      const [r, c] = key.split(',').map(Number);
+      const cell = board[r][c];
+      if (!cell || !cell.special) continue;
+      triggered.add(key);
+      if (cell.special === 'row') {
+        for (let k = 0; k < SIZE; k++) { const nk = `${r},${k}`; if (!toClear.has(nk)) { toClear.add(nk); queue.push(nk); } }
+      } else if (cell.special === 'col') {
+        for (let k = 0; k < SIZE; k++) { const nk = `${k},${c}`; if (!toClear.has(nk)) { toClear.add(nk); queue.push(nk); } }
+      } else if (cell.special === 'bomb') {
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) { const nk = `${nr},${nc}`; if (!toClear.has(nk)) { toClear.add(nk); queue.push(nk); } }
+        }
+      }
+    }
+    return toClear;
+  }
+
+  async function resolveMatches(movedCoords = [], initialClear = null) {
+    let combo = 0;
+    let firstPass = true;
+
+    while (true) {
+      let runs = [];
+      let clearSet = new Set();
+      let spawns = [];
+
+      if (firstPass && initialClear && initialClear.size > 0) {
+        clearSet = expandSpecials(initialClear);
+        firstPass = false;
+      } else {
+        firstPass = false;
+        runs = findMatchGroups();
+        if (runs.length === 0) break;
+
+        const coordRunCount = {};
+        runs.forEach(run => run.cells.forEach(({ r, c }) => {
+          const k = `${r},${c}`;
+          coordRunCount[k] = (coordRunCount[k] || 0) + 1;
+          clearSet.add(k);
+        }));
+
+        const usedKeys = new Set();
+        runs.forEach(run => {
+          const prefer = run.cells.find(p => movedCoords.some(m => m.r === p.r && m.c === p.c)) || run.cells[Math.floor(run.cells.length / 2)];
+          const pk = `${prefer.r},${prefer.c}`;
+          if (run.cells.length >= 5 && !usedKeys.has(pk)) {
+            spawns.push({ r: prefer.r, c: prefer.c, type: run.type, special: 'color' });
+            usedKeys.add(pk);
+          } else {
+            const inter = run.cells.find(p => coordRunCount[`${p.r},${p.c}`] >= 2 && !usedKeys.has(`${p.r},${p.c}`));
+            if (inter) {
+              spawns.push({ r: inter.r, c: inter.c, type: run.type, special: 'bomb' });
+              usedKeys.add(`${inter.r},${inter.c}`);
+            } else if (run.cells.length === 4 && !usedKeys.has(pk)) {
+              spawns.push({ r: prefer.r, c: prefer.c, type: run.type, special: run.dir === 'h' ? 'row' : 'col' });
+              usedKeys.add(pk);
+            }
+          }
+        });
+
+        clearSet = expandSpecials(clearSet);
+      }
+
+      combo++;
+      const gained = clearSet.size * (25 + combo * 10);
+      score += gained;
+      if (combo >= 2) {
+        showCombo(combo);
+        $('boardWrap').classList.add('shake');
+        setTimeout(() => $('boardWrap').classList.remove('shake'), 230);
+      }
+      tone(340 + Math.min(combo, 6) * 75, 0.09, 'triangle', 0.09);
+
+      const batchCounts = {};
+      clearSet.forEach(k => {
+        const [r, c] = k.split(',').map(Number);
+        const cell = board[r][c];
+        if (ice[r] && ice[r][c] > 0) ice[r][c] -= 1;
+        if (cell && cell.special !== 'color') {
+          batchCounts[cell.type] = (batchCounts[cell.type] || 0) + 1;
+          state.inv[cell.type] = (state.inv[cell.type] || 0) + 1;
+          if (cell.type === 'pumpkin') state.totalPumpkin += 1;
+          if (goals[cell.type] && !goals[cell.type].locked) {
+            goals[cell.type].got += 1;
+          }
+        }
+      });
+      if (isGateStage && !gateUnlocked && gateType && goals[gateType] && goals[gateType].got >= goals[gateType].need) {
+        gateUnlocked = true;
+        Object.values(goals).forEach(g => { g.locked = false; });
+        tone(587, 0.12, 'triangle', 0.1);
+        setTimeout(() => tone(880, 0.18, 'triangle', 0.11), 120);
+        setBubble('🔓 잠금 해제! 숨겨진 추가 미션이 열렸어요!');
+      }
+      Object.keys(batchCounts).forEach(t => lsSet('eggpig_inv_' + t, state.inv[t]));
+      if (batchCounts.pumpkin) lsSet('eggpig_tot_pumpkin', state.totalPumpkin);
+
+      const firstKey = Array.from(clearSet)[0];
+      if (firstKey) {
+        const [fr, fc] = firstKey.split(',').map(Number);
+        spawnFloatText(fr, fc, `+${gained}`);
+      }
+      renderBoard(clearSet);
+      updateHUD();
+      updateHeaderStats();
+      await sleep(170);
+
+      clearSet.forEach(k => {
+        const [r, c] = k.split(',').map(Number);
+        board[r][c] = null;
+      });
+      spawns.forEach(s => {
+        board[s.r][s.c] = makeCell(s.type, s.special, false);
+        spawnFloatText(s.r, s.c, s.special === 'color' ? '양념볼!' : s.special === 'bomb' ? '냄비폭탄!' : '뒤집개!');
+      });
+
+      for (let c = 0; c < SIZE; c++) {
+        let write = SIZE - 1;
+        for (let r = SIZE - 1; r >= 0; r--) {
+          if (board[r][c]) {
+            if (write !== r) {
+              board[write][c] = board[r][c];
+              board[write][c].falling = true;
+              board[r][c] = null;
+            }
+            write--;
+          }
+        }
+        for (let r = write; r >= 0; r--) board[r][c] = makeCell(randType(), null, true);
+      }
+
+      renderBoard();
+      await sleep(190);
+      movedCoords = [];
+    }
+
+    if (combo >= 3) setBubble(`우와, ${combo}연속 콤보! 에그피그가 신났어요!`);
+    checkRelicUnlocks();
+    checkStageEnd();
+  }
+
+  function isGoalsCleared() {
+    const itemsOk = Object.values(goals).every(g => !g.locked && g.got >= g.need);
+    const iceOk = iceGoalNeed === 0 || countIceLeft() === 0;
+    return itemsOk && iceOk;
+  }
+
+  function grantLuckyChest(isHard) {
+    const roll = Math.random();
+    if (roll < (isHard ? 0.45 : 0.35)) {
+      state.bomb += 1;
+      lsSet('eggpig_bomb', state.bomb);
+      return '🎁 보너스 상자: 냄비폭탄 +1';
+    } else if (roll < 0.7) {
+      state.spatula += 1;
+      lsSet('eggpig_spatula', state.spatula);
+      return '🎁 보너스 상자: 뒤집개 +1';
+    } else {
+      const rt = randType();
+      state.inv[rt] = (state.inv[rt] || 0) + 5;
+      lsSet('eggpig_inv_' + rt, state.inv[rt]);
+      return `🎁 보너스 상자: ${TYPE_INFO[rt].name} +5`;
+    }
+  }
+
+  function triggerFail(title, desc) {
+    if (stageEnded) return;
+    stageEnded = true;
+    stopStageTimer();
+    state.streak = 0;
+    lsSet('eggpig_streak', 0);
+    updateHeaderStats();
+    tone(150, 0.22, 'sawtooth', 0.12);
+    setTimeout(() => tone(95, 0.28, 'triangle', 0.1), 120);
+    setBubble('앗! 프라이팬이 펑! 연승이 초기화됐어요. 다시 도전해 봐요!');
+    openModal(
+      title,
+      '💥',
+      desc + '\n모은 식재료와 코인은 창고에 안전하게 남아 있어요!',
+      [],
+      '<div class="modal-boom"><img src="fail_boom.gif" alt="요리 폭발 연출"></div>',
+      [
+        { label: '주방 가기', cls: 'ghost-btn', onClick: () => { closeModal(); switchTab('cook'); } },
+        { label: '다시 도전', cls: 'primary-btn', onClick: () => { closeModal(); initStage(); } }
+      ]
+    );
+  }
+
+  function checkStageEnd() {
+    if (isGoalsCleared()) {
+      stageEnded = true;
+      stopStageTimer();
+      const tier = getTierInfo(state.level);
+      const moveBonus = moves * 60;
+      const timeBonus = timeLeft * 15;
+      score += moveBonus + timeBonus;
+      const stars = score >= stageTargetScore * 1.4 ? 3 : score >= stageTargetScore * 1.05 ? 2 : 1;
+
+      const prevLvStars = lsGetInt('eggpig_lv_stars_' + state.level, 0);
+      if (stars > prevLvStars) {
+        lsSet('eggpig_lv_stars_' + state.level, stars);
+        state.totalStars += (stars - prevLvStars);
+        lsSet('eggpig_stars', state.totalStars);
+      }
+
+      state.streak += 1;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      lsSet('eggpig_streak', state.streak);
+      lsSet('eggpig_best_streak', state.bestStreak);
+
+      const gateBonusCoin = isGateStage ? 25 : 0;
+      const gateBonusPt = isGateStage ? 40 : 0;
+      const streakBonus = Math.min(60, state.streak * 10);
+      const coinGain = Math.round((22 + stars * 12 + moves * 2) * tier.coinMul) + gateBonusCoin + streakBonus;
+      const ptGain = 35 + stars * 15 + gateBonusPt;
+      state.coins += coinGain;
+      state.chefPts += ptGain;
+      state.clears += 1;
+      if (score > state.bestScore) state.bestScore = score;
+
+      const finishedLevel = state.level;
+      if (finishedLevel + 1 > state.maxLevel) {
+        state.maxLevel = finishedLevel + 1;
+        lsSet('eggpig_max_level', state.maxLevel);
+      }
+      state.level = finishedLevel + 1;
+
+      lsSet('eggpig_coins', state.coins);
+      lsSet('eggpig_chef_pts', state.chefPts);
+      lsSet('eggpig_clears', state.clears);
+      lsSet('eggpig_best_score', state.bestScore);
+      lsSet('eggpig_level', state.level);
+
+      const rewards = [`🪙 +${coinGain}`, `🔥 ${state.streak}연승 (+${streakBonus})`, `👨‍🍳 +${ptGain}P`];
+      if (state.clears % 3 === 0 || Math.random() < tier.chestBonus) {
+        rewards.push(grantLuckyChest(state.level >= 8));
+      }
+      const newRelics = checkRelicUnlocks();
+      newRelics.forEach(rl => rewards.push(`${rl.emoji} ${rl.name} 획득!`));
+
+      updateHUD();
+      updateHeaderStats();
+      tone(523, 0.12, 'triangle', 0.1);
+      setTimeout(() => tone(659, 0.12, 'triangle', 0.1), 110);
+      setTimeout(() => tone(784, 0.22, 'triangle', 0.1), 220);
+
+      setBubble(`스테이지 ${finishedLevel} 클리어! 다음 판은 더 빠르고 빡빡해져요!`);
+      openModal(
+        `스테이지 ${finishedLevel} 클리어!`,
+        '⭐'.repeat(stars) + '☆'.repeat(3 - stars),
+        `점수 ${score.toLocaleString()}점 (이동 +${moveBonus.toLocaleString()} · 시간 +${timeBonus.toLocaleString()})\n등급: ${tier.label} · ${state.streak}연승`,
+        rewards,
+        '',
+        [
+          { label: '주방 가기', cls: 'ghost-btn', onClick: () => { closeModal(); switchTab('cook'); initStage(); } },
+          { label: '다음 스테이지', cls: 'primary-btn', onClick: () => { closeModal(); initStage(); } }
+        ]
+      );
+      return;
+    }
+
+    if (moves <= 0) {
+      triggerFail('이동 횟수 소진!', '이동 횟수를 모두 썼어요! 찬스를 챙겨 다시 도전해 보세요.');
+      return;
+    }
+
+    if (!findAnyValidMove()) {
+      shuffleBoardData();
+      renderBoard();
+      setBubble('움직일 칸이 없어서 재료를 다시 섞었어요!');
+    }
+    scheduleHint();
+  }
+
+  async function trySwap(r1, c1, r2, c2) {
+    if (busy || stageEnded) return;
+    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+    clearHint();
+    busy = true;
+    selected = null;
+
+    const a = board[r1][c1], b = board[r2][c2];
+    if (a.special === 'color' || b.special === 'color') {
+      const targetType = a.special === 'color' ? b.type : a.type;
+      const clearSet = new Set([`${r1},${c1}`, `${r2},${c2}`]);
+      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+        if (board[r][c] && board[r][c].type === targetType) clearSet.add(`${r},${c}`);
+      }
+      moves -= 1;
+      await resolveMatches([], clearSet);
+      busy = false;
+      return;
+    }
+
+    swapData(r1, c1, r2, c2);
+    if (findMatchGroups().length === 0) {
+      swapData(r1, c1, r2, c2);
+      renderBoard();
+      tone(190, 0.08, 'sine', 0.06);
+      busy = false;
+      scheduleHint();
+      return;
+    }
+    moves -= 1;
+    renderBoard();
+    await resolveMatches([{ r: r1, c: c1 }, { r: r2, c: c2 }]);
+    busy = false;
+  }
+
+  function clearBoosterMode() {
+    boosterMode = null;
+    $('btnSpatula').classList.remove('active');
+    $('btnBomb').classList.remove('active');
+    $('boardWrap').classList.remove('booster-mode');
+    $('boosterHint').textContent = '';
+  }
+
+  async function handleCellTap(r, c) {
+    if (busy || stageEnded) return;
+    clearHint();
+
+    if (boosterMode === 'spatula') {
+      if (state.spatula <= 0) { clearBoosterMode(); return; }
+      busy = true;
+      state.spatula -= 1;
+      lsSet('eggpig_spatula', state.spatula);
+      clearBoosterMode();
+      updateHeaderStats();
+      setBubble('뒤집개로 톡! 깔끔하게 제거했어요.');
+      await resolveMatches([], new Set([`${r},${c}`]));
+      busy = false;
+      return;
+    }
+
+    if (boosterMode === 'bomb') {
+      if (state.bomb <= 0) { clearBoosterMode(); return; }
+      busy = true;
+      state.bomb -= 1;
+      lsSet('eggpig_bomb', state.bomb);
+      clearBoosterMode();
+      updateHeaderStats();
+      const set = new Set();
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) set.add(`${nr},${nc}`);
+      }
+      setBubble('냄비폭탄 펑! 주변 9칸을 날렸어요!');
+      await resolveMatches([], set);
+      busy = false;
+      return;
+    }
+
+    if (!selected) {
+      selected = { r, c };
+      renderBoard();
+      tone(420, 0.04, 'sine', 0.04);
+      scheduleHint();
+      return;
+    }
+    if (selected.r === r && selected.c === c) {
+      selected = null;
+      renderBoard();
+      scheduleHint();
+      return;
+    }
+    if (Math.abs(selected.r - r) + Math.abs(selected.c - c) === 1) {
+      await trySwap(selected.r, selected.c, r, c);
+    } else {
+      selected = { r, c };
+      renderBoard();
+      tone(420, 0.04, 'sine', 0.04);
+      scheduleHint();
+    }
+  }
+
+  // Pointer events (tap + swipe)
+  const boardEl = $('board');
+  boardEl.addEventListener('pointerdown', e => {
+    const cellEl = e.target.closest('.cell');
+    if (!cellEl) return;
+    dragStart = { r: Number(cellEl.dataset.r), c: Number(cellEl.dataset.c), x: e.clientX, y: e.clientY, swiped: false };
+  });
+  boardEl.addEventListener('pointermove', e => {
+    if (!dragStart || dragStart.swiped || busy || stageEnded || boosterMode) return;
+    const dx = e.clientX - dragStart.x;
+    const dy = e.clientY - dragStart.y;
+    if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
+    dragStart.swiped = true;
+    let nr = dragStart.r, nc = dragStart.c;
+    if (Math.abs(dx) > Math.abs(dy)) nc += dx > 0 ? 1 : -1;
+    else nr += dy > 0 ? 1 : -1;
+    if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) trySwap(dragStart.r, dragStart.c, nr, nc);
+  });
+  boardEl.addEventListener('pointerup', () => {
+    if (!dragStart) return;
+    const { r, c, swiped } = dragStart;
+    dragStart = null;
+    if (!swiped) handleCellTap(r, c);
+  });
+
+  // Auto-difficulty scales with stage (manual selector removed)
+
+  // Stage Map modal
+  function openStageMap() {
+    const maxShow = Math.max(20, Math.ceil((state.maxLevel + 4) / 4) * 4);
+    let html = '<div class="stage-grid">';
+    for (let lv = 1; lv <= maxShow; lv++) {
+      const unlocked = lv <= state.maxLevel;
+      const st = lsGetInt('eggpig_lv_stars_' + lv, 0);
+      const cls = 'stage-node' + (lv === state.level ? ' current' : '') + (unlocked ? '' : ' locked');
+      const badges = [];
+      if (isStageGated(lv)) badges.push('🔓2단');
+      if (getStageIceCount(lv) > 0) badges.push('❄️');
+      const bHtml = badges.length ? `<span class="st-badge">${badges.join(' ')}</span>` : '';
+      html += `<button class="${cls}" type="button" data-lv="${lv}" ${unlocked ? '' : 'disabled'}>
+        <span>${unlocked ? lv : '🔒'}</span>
+        ${bHtml}
+        <small>${unlocked ? ('⭐'.repeat(st) + '☆'.repeat(3 - st)) : '잠김'}</small>
+      </button>`;
+    }
+    html += '</div>';
+    openModal(
+      '스테이지 선택',
+      '🗺️',
+      `최고 도달: 스테이지 ${state.maxLevel} · 깬 판도 다시 도전할 수 있어요.`,
+      [],
+      html,
+      [{ label: '닫기', cls: 'ghost-btn', onClick: closeModal }]
+    );
+    $('modalExtra').querySelectorAll('.stage-node:not(:disabled)').forEach(n => {
+      n.addEventListener('click', () => {
+        state.level = Number(n.dataset.lv);
+        lsSet('eggpig_level', state.level);
+        closeModal();
+        switchTab('play');
+        initStage();
+      });
+    });
+  }
+  $('btnStageMap').addEventListener('click', openStageMap);
+  $('levelPill').addEventListener('click', openStageMap);
+
+  // Boosters
+  $('btnSpatula').addEventListener('click', () => {
+    if (busy || stageEnded || state.spatula <= 0) return;
+    if (boosterMode === 'spatula') { clearBoosterMode(); return; }
+    clearBoosterMode();
+    boosterMode = 'spatula';
+    $('btnSpatula').classList.add('active');
+    $('boardWrap').classList.add('booster-mode');
+    $('boosterHint').textContent = '뒤집개: 제거할 재료 1칸을 눌러 주세요! (이동 차감 없음)';
+    selected = null;
+    renderBoard();
+  });
+
+  $('btnBomb').addEventListener('click', () => {
+    if (busy || stageEnded || state.bomb <= 0) return;
+    if (boosterMode === 'bomb') { clearBoosterMode(); return; }
+    clearBoosterMode();
+    boosterMode = 'bomb';
+    $('btnBomb').classList.add('active');
+    $('boardWrap').classList.add('booster-mode');
+    $('boosterHint').textContent = '냄비폭탄: 터뜨릴 가운데 칸을 눌러 주세요! (주변 9칸 제거)';
+    selected = null;
+    renderBoard();
+  });
+
+  $('btnShuffle').addEventListener('click', () => {
+    if (busy || stageEnded || state.shuffle <= 0) return;
+    state.shuffle -= 1;
+    lsSet('eggpig_shuffle', state.shuffle);
+    clearBoosterMode();
+    selected = null;
+    shuffleBoardData();
+    renderBoard();
+    updateHeaderStats();
+    tone(500, 0.12, 'triangle', 0.08);
+    setBubble('재료를 골고루 섞었어요!');
+    scheduleHint();
+  });
+
+  $('btnRestart').addEventListener('click', () => {
+    openModal(
+      '스테이지를 다시 시작할까요?',
+      '🔄',
+      '지금까지 창고에 들어간 재료와 코인은 그대로 남아 있어요.',
+      [],
+      '',
+      [
+        { label: '계속 하기', cls: 'ghost-btn', onClick: closeModal },
+        { label: '다시 시작', cls: 'primary-btn', onClick: () => { closeModal(); initStage(); } }
+      ]
+    );
+  });
+
+  // Coin shop
+  function buyBooster(key, cost, label) {
+    if (state.coins < cost) return;
+    state.coins -= cost;
+    state[key] += 1;
+    lsSet('eggpig_coins', state.coins);
+    lsSet('eggpig_' + key, state[key]);
+    tone(660, 0.09, 'triangle', 0.09);
+    updateHeaderStats();
+    setBubble(`${label} 1개 구매 완료! 퍼즐에서 써 보세요.`);
+  }
+  $('buySpatula').addEventListener('click', () => buyBooster('spatula', 60, '뒤집개'));
+  $('buyBomb').addEventListener('click', () => buyBooster('bomb', 90, '냄비폭탄'));
+  $('buyShuffle').addEventListener('click', () => buyBooster('shuffle', 50, '섞기'));
+
+  // Cook & Pantry
+  function renderCookView() {
+    const pg = $('pantryGrid');
+    pg.innerHTML = '';
+    TYPES.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'pantry-item';
+      card.innerHTML = `<div class="p-svg">${SVG[t]}</div><span>${TYPE_INFO[t].name}</span><strong>${state.inv[t] || 0}</strong>`;
+      pg.appendChild(card);
+    });
+
+    const rl = $('recipeList');
+    rl.innerHTML = '';
+    RECIPES.forEach(recipe => {
+      const ready = canCook(recipe);
+      const card = document.createElement('div');
+      card.className = 'recipe-card' + (ready ? ' ready' : '');
+      const reqHtml = Object.entries(recipe.req).map(([k, need]) => {
+        const have = state.inv[k] || 0;
+        return `<span class="req-pill ${have >= need ? 'ok' : ''}">${SVG[k]} ${have}/${need}</span>`;
+      }).join('');
+      card.innerHTML = `
+        <div class="recipe-emoji">${recipe.emoji}</div>
+        <div class="recipe-info">
+          <div class="recipe-name">${recipe.name}</div>
+          <div class="recipe-reward">보상: 🪙+${recipe.coins} · +${recipe.pts}P · ${recipe.reward}</div>
+          <div class="recipe-reqs">${reqHtml}</div>
+        </div>
+        <button class="cook-btn" type="button" ${ready ? '' : 'disabled'}>요리하기</button>
+      `;
+      card.querySelector('.cook-btn').addEventListener('click', () => cookRecipe(recipe));
+      rl.appendChild(card);
+    });
+  }
+
+  function cookRecipe(recipe) {
+    if (!canCook(recipe)) return;
+    Object.entries(recipe.req).forEach(([k, need]) => {
+      state.inv[k] -= need;
+      lsSet('eggpig_inv_' + k, state.inv[k]);
+    });
+    state.cooked[recipe.id] = (state.cooked[recipe.id] || 0) + 1;
+    lsSet('eggpig_cooked_' + recipe.id, state.cooked[recipe.id]);
+    state.totalCooked += 1;
+    lsSet('eggpig_tot_cooked', state.totalCooked);
+    state.chefPts += recipe.pts;
+    state.coins += recipe.coins;
+    lsSet('eggpig_chef_pts', state.chefPts);
+    lsSet('eggpig_coins', state.coins);
+
+    if (recipe.rewardType === 'spatula') state.spatula += 1;
+    else if (recipe.rewardType === 'shuffle') state.shuffle += 1;
+    else if (recipe.rewardType === 'bomb') state.bomb += 1;
+    else if (recipe.rewardType === 'both') { state.spatula += 1; state.shuffle += 1; }
+    else if (recipe.rewardType === 'bomb_shuf') { state.bomb += 1; state.shuffle += 1; }
+    else if (recipe.rewardType === 'mega') { state.spatula += 1; state.bomb += 1; state.shuffle += 1; }
+    lsSet('eggpig_spatula', state.spatula);
+    lsSet('eggpig_bomb', state.bomb);
+    lsSet('eggpig_shuffle', state.shuffle);
+
+    const rewards = [`🪙 +${recipe.coins}`, `👨‍🍳 +${recipe.pts}P`, recipe.reward];
+    checkRelicUnlocks().forEach(rl => rewards.push(`${rl.emoji} ${rl.name} 획득!`));
+
+    tone(523, 0.1, 'triangle', 0.1);
+    setTimeout(() => tone(698, 0.12, 'triangle', 0.1), 100);
+    setTimeout(() => tone(880, 0.18, 'triangle', 0.1), 210);
+
+    updateHeaderStats();
+    renderCookView();
+    renderBookView();
+    setBubble(`${recipe.name} 완성! 정말 맛있는 냄새가 나요.`);
+    openModal(
+      `${recipe.name} 완성!`,
+      recipe.emoji,
+      '컬렉션에 기록됐어요!',
+      rewards,
+      '',
+      [{ label: '좋아요!', cls: 'primary-btn', onClick: closeModal }]
+    );
+  }
+
+  function renderBookView() {
+    const rg = $('relicGrid');
+    rg.innerHTML = '';
+    let unlockedCount = 0;
+    RELICS.forEach(rl => {
+      const got = !!state.relics[rl.id];
+      if (got) unlockedCount++;
+      const card = document.createElement('div');
+      card.className = 'book-card ' + (got ? 'unlocked' : 'locked');
+      card.innerHTML = `
+        <div class="b-em">${got ? rl.emoji : '❔'}</div>
+        <div class="b-name">${rl.name}</div>
+        <div class="b-cnt">${got ? '획득 완료!' : rl.cond}</div>
+      `;
+      rg.appendChild(card);
+    });
+    $('relicProgress').textContent = `${unlockedCount} / ${RELICS.length} 획득`;
+
+    const bg = $('bookGrid');
+    bg.innerHTML = '';
+    let doneCount = 0;
+    RECIPES.forEach(r => {
+      const cnt = state.cooked[r.id] || 0;
+      if (cnt > 0) doneCount++;
+      const card = document.createElement('div');
+      card.className = 'book-card' + (cnt === 0 ? ' locked' : '');
+      card.innerHTML = `
+        <div class="b-em">${cnt > 0 ? r.emoji : '❔'}</div>
+        <div class="b-name">${cnt > 0 ? r.name : '미공개 레시피'}</div>
+        <div class="b-cnt">${cnt > 0 ? `${cnt}번 완성` : '주방에서 만들어 보세요'}</div>
+      `;
+      bg.appendChild(card);
+    });
+    $('bookProgress').textContent = `${doneCount} / ${RECIPES.length} 완성`;
+  }
+
+  function openModal(title, starsText, desc, rewards = [], extraHtml = '', btns = []) {
+    $('modalTitle').textContent = title;
+    $('modalStars').textContent = starsText;
+    $('modalDesc').textContent = desc;
+    const rw = $('modalRewards');
+    rw.innerHTML = '';
+    rewards.forEach(txt => {
+      const sp = document.createElement('span');
+      sp.className = 'reward-pill';
+      sp.textContent = txt;
+      rw.appendChild(sp);
+    });
+    $('modalExtra').innerHTML = extraHtml;
+    const row = $('modalBtns');
+    row.innerHTML = '';
+    btns.forEach(b => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = b.cls;
+      btn.textContent = b.label;
+      btn.addEventListener('click', b.onClick);
+      row.appendChild(btn);
+    });
+    $('modalBackdrop').classList.add('open');
+  }
+  function closeModal() { $('modalBackdrop').classList.remove('open'); }
+
+  function switchTab(name) {
+    activeTab = name;
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    $(`view-${name}`).classList.add('active');
+    document.querySelector(`.tab-btn[data-tab="${name}"]`).classList.add('active');
+    if (name === 'cook') renderCookView();
+    if (name === 'book') { $('relicDot').classList.remove('show'); renderBookView(); }
+    if (name === 'play') scheduleHint();
+    else clearHint();
+  }
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+  initStage();
+  renderCookView();
+  renderBookView();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
