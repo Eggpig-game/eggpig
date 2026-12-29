@@ -56,6 +56,8 @@ a{color:inherit;text-decoration:none}
 .card.featured .thumb{background:linear-gradient(160deg,#ffe3b8,#f5b25a);box-shadow:inset 0 0 0 2.5px #d98a2b}
 .card .thumb.pix{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;padding:11px;align-items:stretch;justify-content:stretch}
 .card .thumb.pix i{border-radius:5px;display:block;min-height:0}
+.card .thumb.photo{padding:0;overflow:hidden;background:#f3e2c8}
+.card .thumb.photo img{width:100%;height:100%;object-fit:cover;display:block;border-radius:16px}
 .card .body{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chip{font-size:9.5px;font-weight:900;border-radius:7px;padding:2px 6px;background:var(--cream2);color:var(--ink2);letter-spacing:.02em;white-space:nowrap}
@@ -118,13 +120,27 @@ a{color:inherit;text-decoration:none}
       kind: 'root'
     },
     {
+      title: '에그피그 콜로니 플로우',
+      href: './day02-colony-flow/',
+      day: 'Day 02',
+      date: '2026-12-29',
+      thumb: './day02-colony-flow/hero-colony-flow.png',
+      chips: [
+        { text: 'NEW', cls: 'new' },
+        { text: 'Day 02', cls: 'hot' },
+        { text: 'Colony Flow형', cls: '' },
+        { text: '2026-12-29', cls: '' }
+      ],
+      desc: '식재료 대원을 컨베이어 트랙으로 출동! 같은 색 바깥 큐브를 챙겨 디저트 케이크를 조각조각 해체해요.',
+      kind: 'daily'
+    },
+    {
       title: '에그피그 푸드헌트',
       href: './day01-food-hunt/',
       day: 'Day 01',
       date: '2026-12-28',
       pix: ['#a06a42', '#fdf3e0', '#a06a42', '#fdf3e0', '#f6c445', '#fdf3e0', '#a06a42', '#fdf3e0', '#a06a42'],
       chips: [
-        { text: 'NEW', cls: 'new' },
         { text: 'Day 01', cls: 'hot' },
         { text: 'Food Hunt형', cls: '' },
         { text: '2026-12-28', cls: '' }
@@ -144,7 +160,9 @@ a{color:inherit;text-decoration:none}
       chips += '<span class="chip ' + g.chips[i].cls + '">' + esc(g.chips[i].text) + '</span>';
     }
     var thumb;
-    if (g.pix && g.pix.length === 9) {
+    if (g.thumb) {
+      thumb = '<div class="thumb photo" aria-hidden="true"><img src="' + esc(g.thumb) + '" alt="" loading="lazy"></div>';
+    } else if (g.pix && g.pix.length === 9) {
       thumb = '<div class="thumb pix" aria-hidden="true">';
       for (var p = 0; p < 9; p++) thumb += '<i style="background:' + g.pix[p] + '"></i>';
       thumb += '</div>';
