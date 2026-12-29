@@ -417,9 +417,9 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
   box-shadow:inset 0 0 0 2px rgba(255,255,255,.6), inset 0 -4px 6px rgba(150,95,35,.22), 0 5px 12px rgba(90,50,20,.24);
 }
 .track-svg{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-.track-svg .rail-line{ fill:none; stroke:rgba(150,100,45,.25); stroke-width:9; }
-.track-svg .rail-belt{ fill:none; stroke:#c79a63; stroke-width:7.6; stroke-dasharray:4.4 3.6; animation:beltMove 2.2s linear infinite; }
-@keyframes beltMove{ to{ stroke-dashoffset:-8; } }
+.track-svg .rail-line{ fill:none; stroke:rgba(150,100,45,.18); stroke-width:9; }
+.track-svg .rail-belt{ fill:none; stroke:#d4ab77; stroke-width:6.2; stroke-dasharray:2.3 1.9; stroke-linecap:round; animation:beltMove 1.6s linear infinite; }
+@keyframes beltMove{ to{ stroke-dashoffset:-4.2; } }
 .arena.crisis .track{ box-shadow:inset 0 0 0 2px #ff9b7f, inset 0 -4px 6px rgba(150,35,20,.25), 0 0 0 3px rgba(255,90,60,.5), 0 5px 12px rgba(90,50,20,.24); }
 .arena.shake{ animation:arenaShake .32s ease; }
 @keyframes arenaShake{ 0%,100%{ transform:none; } 20%{ transform:translate(-4px,2px) rotate(-.7deg); } 40%{ transform:translate(4px,-2px) rotate(.7deg); } 60%{ transform:translate(-3px,-1px); } 80%{ transform:translate(3px,1px); } }
@@ -459,7 +459,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
 .cube.pop{ animation:cubePop .28s cubic-bezier(.3,1.25,.5,1) forwards; pointer-events:none; z-index:3; }
 @keyframes cubePop{ 0%{ transform:scale(1); } 35%{ transform:scale(1.28); filter:brightness(1.25); } 100%{ transform:scale(.15) rotate(20deg); opacity:0; } }
 .cube.gone{ display:none; }
-.cell-empty{ display:block; }
+.cell-empty{ display:block; background:transparent; border:none; padding:0; pointer-events:none; }
 #game.targeting .cube:not(.gone){
   cursor:pointer; animation:targetPulse .9s ease-in-out infinite;
   box-shadow:0 0 0 2px #fff, 0 0 0 4px #ff8a2a, 0 4px 6px rgba(80,45,15,.3), inset 0 2px 2px rgba(255,255,255,.6);
@@ -797,7 +797,7 @@ window.onerror = function (m, s, l) { window.__errs.push(String(m) + ' @' + Stri
      queue: 출동 추천 순서(검증됨). 4개 대기열에 라운드로빈으로 배분된다. */
   var STAGES = [
     {
-      id: 's1', name: '미니 계란토스트', emoji: '🍳', time: 90,
+      id: 's1', name: '미니 계란토스트', emoji: '🍳', time: 100,
       tip: '앞줄 대원을 탭 → 같은 색 바깥 큐브를 옮겨요! 운반량을 채우면 콤보 +!',
       rows: [
         '.OOOO.',
@@ -810,7 +810,7 @@ window.onerror = function (m, s, l) { window.__errs.push(String(m) + ' @' + Stri
       queue: [['O', 4], ['Y', 4], ['Y', 4], ['Y', 4], ['R', 4], ['O', 4], ['O', 4], ['O', 4]]
     },
     {
-      id: 's2', name: '딸기 쇼트케이크', emoji: '🍰', time: 100,
+      id: 's2', name: '딸기 쇼트케이크', emoji: '🍰', time: 110,
       tip: '바깥 큐브를 비우면 안쪽 색이 드러나요. 막힌 대원은 트랙에서 💤 기다려요!',
       rows: [
         '.RRRR.',
@@ -823,7 +823,7 @@ window.onerror = function (m, s, l) { window.__errs.push(String(m) + ' @' + Stri
       queue: [['Y', 4], ['R', 4], ['R', 4], ['G', 4], ['B', 4], ['Y', 3], ['Y', 3], ['R', 3], ['R', 3]]
     },
     {
-      id: 's3', name: '마카롱 타워', emoji: '🧁', time: 110,
+      id: 's3', name: '마카롱 타워', emoji: '🧁', time: 120,
       tip: '트랙은 5칸! 막힌 대원 5명이 트랙을 가득 채우면 위험해요.',
       rows: [
         '..YYY..',
@@ -837,7 +837,7 @@ window.onerror = function (m, s, l) { window.__errs.push(String(m) + ' @' + Stri
       queue: [['Y', 4], ['R', 4], ['R', 4], ['O', 4], ['Y', 3], ['R', 3], ['R', 3], ['B', 3], ['B', 3], ['O', 3], ['O', 3]]
     },
     {
-      id: 's4', name: '과일 파르페', emoji: '🍨', time: 120,
+      id: 's4', name: '과일 파르페', emoji: '🍨', time: 130,
       tip: '4열 앞줄의 색과 바깥 큐브 색을 맞춰 출동 순서를 정하세요!',
       rows: [
         '.RRRRR.',
@@ -851,7 +851,7 @@ window.onerror = function (m, s, l) { window.__errs.push(String(m) + ' @' + Stri
       queue: [['Y', 4], ['R', 4], ['R', 4], ['Y', 4], ['R', 4], ['G', 4], ['O', 4], ['O', 4], ['O', 4], ['R', 3], ['B', 3], ['B', 3]]
     },
     {
-      id: 's5', name: '무지개 벤토 케이크', emoji: '🌈', time: 130,
+      id: 's5', name: '무지개 벤토 케이크', emoji: '🌈', time: 140,
       tip: '🍳 뒤집개는 안쪽 큐브도 1칸 해체! 트랙이 막혔을 때 길을 열어요.',
       rows: [
         '.RRRRR.',
@@ -865,7 +865,7 @@ window.onerror = function (m, s, l) { window.__errs.push(String(m) + ' @' + Stri
       queue: [['Y', 4], ['Y', 4], ['R', 4], ['Y', 4], ['R', 4], ['G', 4], ['B', 4], ['B', 4], ['O', 4], ['R', 3], ['G', 3], ['O', 3]]
     },
     {
-      id: 's6', name: '에그피그 생일케이크', emoji: '🎂', time: 140,
+      id: 's6', name: '에그피그 생일케이크', emoji: '🎂', time: 150,
       tip: '🔄 대열 섞기로 앞줄 4명을 바꿔 출동 순서를 새로 짜 보세요!',
       rows: [
         'RROYGRR',
@@ -1268,7 +1268,7 @@ window.onerror = function (m, s, l) { window.__errs.push(String(m) + ' @' + Stri
       return {
         id: 'endless-' + level, level: level, endless: true,
         name: '무한 도전 Lv.' + level, emoji: '🌈',
-        rows: rows, time: Math.max(55, 100 - (level - 1) * 6),
+        rows: rows, time: Math.max(60, 110 - (level - 1) * 6),
         tip: '레벨이 오를수록 보드가 커지고 시간이 줄어요!',
         queue: order
       };
@@ -2171,6 +2171,13 @@ window.onerror = function (m, s, l) { window.__errs.push(String(m) + ' @' + Stri
 
   function onSequenceEnd() {
     if (!state) return;
+    if (state.status === 'cleared') {
+      /* 모든 큐브 해체 완료: 트랙에 남아 있던 대원 토큰도 정리 */
+      state.track = [];
+      var tids = [];
+      for (var tid in tokenEls) if (tokenEls.hasOwnProperty(tid)) tids.push(tid);
+      for (var tk = 0; tk < tids.length; tk++) removeToken(tids[tk]);
+    }
     syncHud();
     syncBoardClasses();
     renderTrackFinal();
