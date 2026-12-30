@@ -122,12 +122,10 @@ a{color:inherit;text-decoration:none}
       title: '에그피그 스쿠터 호박 배달',
       href: './day03-scooter-delivery/',
       order: 3,
-      date: '2026-12-30',
       thumb: './day03-scooter-delivery/hero-scooter-delivery.png',
       chips: [
         { text: 'NEW', cls: 'new' },
-        { text: '러닝·드리프트·점프 액션', cls: '' },
-        { text: '2026-12-30', cls: '' }
+        { text: '러닝·드리프트·점프 액션', cls: '' }
       ],
       desc: '양념 폭탄을 피해 3차선 도로를 질주! 단호박을 배달하고 #88 핑크 레이싱카로 변신하는 스쿠터 러닝 액션.',
       kind: 'daily'
@@ -136,12 +134,10 @@ a{color:inherit;text-decoration:none}
       title: '에그피그 콜로니 플로우',
       href: './day02-colony-flow/',
       order: 2,
-      date: '2026-12-29',
       thumb: './day02-colony-flow/hero-colony-flow.png',
       chips: [
         { text: 'NEW', cls: 'new' },
-        { text: 'Colony Flow형', cls: '' },
-        { text: '2026-12-29', cls: '' }
+        { text: 'Colony Flow형', cls: '' }
       ],
       desc: '식재료 대원을 컨베이어 트랙으로 출동! 같은 색 바깥 큐브를 챙겨 디저트 케이크를 조각조각 해체해요.',
       kind: 'daily'
@@ -150,11 +146,9 @@ a{color:inherit;text-decoration:none}
       title: '에그피그 푸드헌트',
       href: './day01-food-hunt/',
       order: 1,
-      date: '2026-12-28',
       pix: ['#a06a42', '#fdf3e0', '#a06a42', '#fdf3e0', '#f6c445', '#fdf3e0', '#a06a42', '#fdf3e0', '#a06a42'],
       chips: [
-        { text: 'Food Hunt형', cls: '' },
-        { text: '2026-12-28', cls: '' }
+        { text: 'Food Hunt형', cls: '' }
       ],
       desc: '픽셀 요리를 바깥부터 톡톡 해체! 3열 바구니 큐와 대기 슬롯 5칸을 관리해 6가지 요리 스티커를 모아요.',
       kind: 'daily'
@@ -212,7 +206,7 @@ a{color:inherit;text-decoration:none}
     if (newest) {
       document.getElementById('today').hidden = false;
       document.getElementById('todayTitle').textContent = '오늘의 새 게임 · ' + newest.title;
-      document.getElementById('todaySub').textContent = (newest.date || '') + ' · 지금 플레이할 수 있어요!';
+      document.getElementById('todaySub').textContent = '지금 플레이할 수 있어요!';
     }
   }
 
