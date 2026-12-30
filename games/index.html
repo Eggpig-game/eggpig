@@ -110,7 +110,6 @@ a{color:inherit;text-decoration:none}
       href: '../',
       emoji: '🍳',
       featured: true,
-      ribbon: '대표작',
       chips: [
         { text: '대표작', cls: 'gold' },
         { text: '매치-3 주방 퍼즐', cls: '' },
@@ -122,12 +121,11 @@ a{color:inherit;text-decoration:none}
     {
       title: '에그피그 스쿠터 호박 배달',
       href: './day03-scooter-delivery/',
-      day: 'Day 03',
+      order: 3,
       date: '2026-12-30',
       thumb: './day03-scooter-delivery/hero-scooter-delivery.png',
       chips: [
         { text: 'NEW', cls: 'new' },
-        { text: 'Day 03', cls: 'hot' },
         { text: '러닝·드리프트·점프 액션', cls: '' },
         { text: '2026-12-30', cls: '' }
       ],
@@ -137,12 +135,11 @@ a{color:inherit;text-decoration:none}
     {
       title: '에그피그 콜로니 플로우',
       href: './day02-colony-flow/',
-      day: 'Day 02',
+      order: 2,
       date: '2026-12-29',
       thumb: './day02-colony-flow/hero-colony-flow.png',
       chips: [
         { text: 'NEW', cls: 'new' },
-        { text: 'Day 02', cls: 'hot' },
         { text: 'Colony Flow형', cls: '' },
         { text: '2026-12-29', cls: '' }
       ],
@@ -152,11 +149,10 @@ a{color:inherit;text-decoration:none}
     {
       title: '에그피그 푸드헌트',
       href: './day01-food-hunt/',
-      day: 'Day 01',
+      order: 1,
       date: '2026-12-28',
       pix: ['#a06a42', '#fdf3e0', '#a06a42', '#fdf3e0', '#f6c445', '#fdf3e0', '#a06a42', '#fdf3e0', '#a06a42'],
       chips: [
-        { text: 'Day 01', cls: 'hot' },
         { text: 'Food Hunt형', cls: '' },
         { text: '2026-12-28', cls: '' }
       ],
@@ -201,11 +197,9 @@ a{color:inherit;text-decoration:none}
     for (var i = 0; i < GAMES.length; i++) {
       if (GAMES[i].kind === 'root') roots.push(GAMES[i]); else daily.push(GAMES[i]);
     }
-    /* 일일 게임은 최신(Day 번호 큰 순)이 위로 */
+    /* 일일 게임은 최신 글(번호 큰 순)이 위로 */
     daily.sort(function (a, b) {
-      var da = parseInt(String(a.day || 'Day 0').replace(/[^0-9]/g, ''), 10) || 0;
-      var db = parseInt(String(b.day || 'Day 0').replace(/[^0-9]/g, ''), 10) || 0;
-      return db - da;
+      return (b.order || 0) - (a.order || 0);
     });
     var all = daily.concat(roots);
     var html = '';
@@ -218,7 +212,7 @@ a{color:inherit;text-decoration:none}
     if (newest) {
       document.getElementById('today').hidden = false;
       document.getElementById('todayTitle').textContent = '오늘의 새 게임 · ' + newest.title;
-      document.getElementById('todaySub').textContent = (newest.day ? newest.day + ' · ' : '') + (newest.date || '') + ' · 지금 플레이할 수 있어요!';
+      document.getElementById('todaySub').textContent = (newest.date || '') + ' · 지금 플레이할 수 있어요!';
     }
   }
 
