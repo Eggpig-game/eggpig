@@ -785,7 +785,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
   var THEMES = [
     {
       name: '벚꽃 해변길',
-      sky: ['#63c9f8', '#b9e9ff', '#fff0f5'], sun: '#fff6c8', sunGlow: 'rgba(255,244,180,.85)', sunX: 0.78, sunY: 0.34,
+      sky: ['#63c9f8', '#b9e9ff', '#fff0f5'], sun: '#fff6c8', sunGlow: 'rgba(255,244,180,.85)', sunX: 0.78, sunY: 0.80,
       cloud: '#ffffff', night: false,
       far: 'sea', farA: '#4fc0e6', farB: '#9be7f4',
       sideFar: '#ffe3ee', side: '#ffd2e2', edge: '#ffffff',
@@ -795,7 +795,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
     },
     {
       name: '노란 언덕 농장',
-      sky: ['#7ed3ff', '#c9f0ff', '#fff6cf'], sun: '#ffe066', sunGlow: 'rgba(255,236,120,.85)', sunX: 0.22, sunY: 0.3,
+      sky: ['#7ed3ff', '#c9f0ff', '#fff6cf'], sun: '#ffe066', sunGlow: 'rgba(255,236,120,.85)', sunX: 0.22, sunY: 0.78,
       cloud: '#ffffff', night: false,
       far: 'hills', farA: '#e6c455', farB: '#cfa53a',
       sideFar: '#ffefb0', side: '#f7dc78', edge: '#fff9e3',
@@ -805,7 +805,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
     },
     {
       name: '달콤 마카롱 거리',
-      sky: ['#b9a4ff', '#ffc3ea', '#fff1de'], sun: '#fff0b0', sunGlow: 'rgba(255,220,245,.85)', sunX: 0.72, sunY: 0.32,
+      sky: ['#b9a4ff', '#ffc3ea', '#fff1de'], sun: '#fff0b0', sunGlow: 'rgba(255,220,245,.85)', sunX: 0.72, sunY: 0.80,
       cloud: '#fff5fb', night: false,
       far: 'macaron', farA: '#ffb3d9', farB: '#a9e5d6',
       sideFar: '#e6d6ff', side: '#c9b0fa', edge: '#ffffff',
@@ -815,7 +815,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
     },
     {
       name: '야간 푸드트럭 축제',
-      sky: ['#141842', '#33276b', '#6b3f8f'], sun: '#fff3c0', sunGlow: 'rgba(255,240,180,.55)', sunX: 0.8, sunY: 0.3,
+      sky: ['#141842', '#33276b', '#6b3f8f'], sun: '#fff3c0', sunGlow: 'rgba(255,240,180,.55)', sunX: 0.8, sunY: 0.78,
       cloud: '#3a3470', night: true,
       far: 'night', farA: '#2a2a5c', farB: '#ffd166',
       sideFar: '#2b2a58', side: '#211f47', edge: '#ffd166',
@@ -825,7 +825,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
     },
     {
       name: 'wacky Resto 결승선',
-      sky: ['#5fc8ff', '#bfe9ff', '#ffe9cf'], sun: '#fff2b0', sunGlow: 'rgba(255,230,150,.85)', sunX: 0.25, sunY: 0.32,
+      sky: ['#5fc8ff', '#bfe9ff', '#ffe9cf'], sun: '#fff2b0', sunGlow: 'rgba(255,230,150,.85)', sunX: 0.25, sunY: 0.80,
       cloud: '#ffffff', night: false,
       far: 'finish', farA: '#ff6b4a', farB: '#fff3e0',
       sideFar: '#ffe0c4', side: '#ffc79a', edge: '#e94f2e',
@@ -879,7 +879,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(W * DPR);
     cv.height = Math.round(H * DPR);
-    CX = W / 2; HY = H * 0.25; BASEY = H * 0.80;
+    CX = W / 2; HY = H * 0.32; BASEY = H * 0.80;
     NEARH = W * 0.40; LANEW = NEARH * 2 / 3;
     SC = H / 800;
     JUMPV = 640 * SC; GRAV = 2100 * SC;
@@ -904,7 +904,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
   (function initSky() {
     var i;
     for (i = 0; i < 5; i++) {
-      CLOUDS.push({ x: 0.05 + i * 0.23 + Math.random() * 0.08, y: 0.1 + Math.random() * 0.42, s: 0.65 + Math.random() * 0.55, sp: 0.004 + Math.random() * 0.004 });
+      CLOUDS.push({ x: 0.05 + i * 0.23 + Math.random() * 0.08, y: 0.62 + Math.random() * 0.24, s: 0.55 + Math.random() * 0.42, sp: 0.004 + Math.random() * 0.004 });
     }
     for (i = 0; i < 34; i++) {
       STARS.push({ x: Math.random(), y: Math.random() * 0.82, s: 0.6 + Math.random() * 1.2, ph: Math.random() * 6.28 });
@@ -1896,7 +1896,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
   }
 
   function drawDeco(T, k, x, y, f, side) {
-    var u = W * 0.085 * f;
+    var u = W * 0.095 * f;
     ctx.save();
     ctx.translate(x, y);
     if (T.deco === 'blossom') {
@@ -1999,7 +1999,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
   }
 
   function drawScenery(T) {
-    var sp = 8;
+    var sp = 7;
     var k0 = Math.floor(G.scroll / sp);
     for (var k = k0; k < k0 + 8; k++) {
       var d = k * sp - G.scroll;
@@ -2540,7 +2540,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
     var px = playerX();
     var py = BASEY + G.jumpY;
     var jh = G.jumpH;
-    var u = W * 0.078;
+    var u = W * 0.086;
     // 그림자
     var sh = Math.max(0.45, 1 - jh / (W * 0.55));
     drawShadow(px, BASEY + 6, u * 1.15 * sh, 0.24);
