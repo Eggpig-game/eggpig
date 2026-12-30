@@ -241,8 +241,17 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
   border:1.5px solid rgba(196,104,42,.26); background:rgba(255,252,244,.72);
   transition:transform .12s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease;
 }
-#start .fchip .ficon{ width:36px; height:36px; display:block; }
-#start .fchip .ficon svg{ width:100%; height:100%; display:block; }
+#start .fchip .ficon{ width:40px; height:40px; display:block; position:relative; }
+#start .fchip .ficon img{ width:100%; height:100%; object-fit:contain; display:block;
+  filter:drop-shadow(0 2px 2px rgba(120,60,20,.25)); -webkit-user-drag:none; pointer-events:none;
+  transition:transform .18s cubic-bezier(.3,1.5,.5,1); }
+#start .fchip.sel .ficon img{ animation:chipPop .46s cubic-bezier(.3,1.7,.5,1) both; filter:drop-shadow(0 3px 4px rgba(150,60,20,.35)); }
+@keyframes chipPop{
+  0%{ transform:scale(1) translateY(0) rotate(0deg); }
+  40%{ transform:scale(1.22) translateY(-4px) rotate(-4deg); }
+  70%{ transform:scale(.95) translateY(0) rotate(3deg); }
+  100%{ transform:scale(1.1) translateY(-1px) rotate(0deg); }
+}
 #start .fchip .fname{ font-size:clamp(10px, 2.75vw, 11.5px); font-weight:900; color:#5f3818; line-height:1.15; letter-spacing:-.02em; }
 #start .fchip .ftag{ font-size:7.5px; font-weight:800; color:#9a6a3e; line-height:1.1; white-space:nowrap; }
 #start .fchip.sel{
@@ -337,7 +346,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
   #start .tagline{ margin-top:5px; }
   #start .record-chip{ margin-top:6px; min-height:25px; padding:3px 12px; }
   #start .friends{ margin-top:7px; gap:4px; }
-  #start .fchip .ficon{ width:30px; height:30px; }
+  #start .fchip .ficon{ width:34px; height:34px; }
   #start .actions{ gap:8px; padding-top:6px; }
   #start .btn-start{ height:50px; }
   #start .btn-games{ height:38px; }
@@ -623,16 +632,36 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
      ============================================================ */
   var FRIENDS = [
     { id: 'eggpig', name: '에그피그', tag: '밸런스', desc: '피버 지속 +20%', detail: '밸런스 · 피버 지속 시간 +20%',
-      color: '#ffb3c6', colorD: '#d95c7a', body: '#fff3e2', hat: '#ffb3c6' },
+      color: '#ffb3c6', colorD: '#d95c7a', body: '#fff3e2', hat: '#ffb3c6',
+      sprite: 'sprites/sprite-eggpig.png', icon: 'sprites/icon-eggpig.png' },
     { id: 'eggmung', name: '에그멍', tag: '똑똑한 닥터', desc: '시작 시 양념 방패 1개', detail: '똑똑한 닥터 · 시작 시 양념 방패 1개',
-      color: '#5fd6b4', colorD: '#2f9f82', body: '#f0fff8', hat: '#7fe6c8' },
+      color: '#5fd6b4', colorD: '#2f9f82', body: '#f0fff8', hat: '#7fe6c8',
+      sprite: 'sprites/sprite-eggmung.png', icon: 'sprites/icon-eggmung.png' },
     { id: 'eggnang', name: '에그냥', tag: '장난꾸러기', desc: '코인·마법가루 +30% & 스피드업', detail: '장난꾸러기 · 수집 점수 +30% & 스피드업',
-      color: '#ffd24d', colorD: '#c9960f', body: '#fffbe6', hat: '#ffdd6b' },
+      color: '#ffd24d', colorD: '#c9960f', body: '#fffbe6', hat: '#ffdd6b',
+      sprite: 'sprites/sprite-eggnayng.png', icon: 'sprites/icon-eggnayng.png' },
     { id: 'eggto', name: '에그토', tag: '정확한 계산', desc: '자석 흡수 범위 +45%', detail: '정확한 계산 · 호박 자석 흡수 범위 +45%',
-      color: '#b79bff', colorD: '#7a5bd6', body: '#f6f1ff', hat: '#c9b3ff' },
+      color: '#b79bff', colorD: '#7a5bd6', body: '#f6f1ff', hat: '#c9b3ff',
+      sprite: 'sprites/sprite-eggto.png', icon: 'sprites/icon-eggto.png' },
     { id: 'eggom', name: '에그곰', tag: '먹보 파워', desc: '체력 하트 +1개!', detail: '먹보 파워 · 체력 하트 +1개!',
-      color: '#7ec8ff', colorD: '#2f85c9', body: '#eef8ff', hat: '#9bd7ff' }
+      color: '#7ec8ff', colorD: '#2f85c9', body: '#eef8ff', hat: '#9bd7ff',
+      sprite: 'sprites/sprite-egggom.png', icon: 'sprites/icon-egggom.png' }
   ];
+  var RACECAR_SPRITE = 'sprites/sprite-racecar88.png';
+
+  /* ============================================================
+     스프라이트 사전 로드 (플레이 중 깜빡임 0)
+     ============================================================ */
+  var SPRITE_IMG = {};
+  (function preloadSprites() {
+    var i, f, im;
+    for (i = 0; i < FRIENDS.length; i++) {
+      f = FRIENDS[i];
+      im = new Image(); im.src = f.sprite; SPRITE_IMG[f.id] = im;
+      im = new Image(); im.src = f.icon; SPRITE_IMG['icon_' + f.id] = im;
+    }
+    im = new Image(); im.src = RACECAR_SPRITE; SPRITE_IMG.racecar88 = im;
+  })();
 
   var selectedFriend = 0;
   try {
@@ -641,26 +670,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
   } catch (e) {}
 
   function friendIcon(f) {
-    var c = f.color, body = f.body;
-    return '<svg viewBox="0 0 48 48" aria-hidden="true">' +
-      '<path d="M13 17 L8 9 L18 12 Z" fill="' + body + '" stroke="#6b4a36" stroke-width="1.6" stroke-linejoin="round"/>' +
-      '<path d="M35 17 L40 9 L30 12 Z" fill="' + body + '" stroke="#6b4a36" stroke-width="1.6" stroke-linejoin="round"/>' +
-      '<ellipse cx="24" cy="29" rx="13" ry="14.5" fill="' + body + '" stroke="#6b4a36" stroke-width="1.8"/>' +
-      '<circle cx="16.5" cy="11.5" r="5" fill="#fff" stroke="#c9a37a" stroke-width="1.3"/>' +
-      '<circle cx="31.5" cy="11.5" r="5" fill="#fff" stroke="#c9a37a" stroke-width="1.3"/>' +
-      '<circle cx="24" cy="9" r="5.6" fill="#fff" stroke="#c9a37a" stroke-width="1.3"/>' +
-      '<rect x="15" y="13" width="18" height="5" rx="2.4" fill="' + c + '" stroke="#6b4a36" stroke-width="1.3"/>' +
-      '<circle cx="18.6" cy="25.5" r="1.7" fill="#3d2517"/>' +
-      '<circle cx="29.4" cy="25.5" r="1.7" fill="#3d2517"/>' +
-      '<circle cx="19.2" cy="24.9" r="0.55" fill="#fff"/>' +
-      '<circle cx="30" cy="24.9" r="0.55" fill="#fff"/>' +
-      '<ellipse cx="15.2" cy="29.6" rx="2.3" ry="1.4" fill="#ffb3c4" opacity=".65"/>' +
-      '<ellipse cx="32.8" cy="29.6" rx="2.3" ry="1.4" fill="#ffb3c4" opacity=".65"/>' +
-      '<ellipse cx="24" cy="31" rx="6" ry="4.4" fill="#ff9fb0" stroke="#d47488" stroke-width="1.4"/>' +
-      '<ellipse cx="21.9" cy="31" rx="1.15" ry="1.6" fill="#c95a72"/>' +
-      '<ellipse cx="26.1" cy="31" rx="1.15" ry="1.6" fill="#c95a72"/>' +
-      '<path d="M13.5 38.2 Q24 43.4 34.5 38.2" fill="none" stroke="' + c + '" stroke-width="4.2" stroke-linecap="round"/>' +
-      '</svg>';
+    return '<img src="' + f.icon + '" alt="' + f.name + '" loading="eager" decoding="async" draggable="false">';
   }
 
   /* ============================================================
@@ -949,7 +959,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
       jumpY: 0, jumpVy: 0, jumpH: 0,
       entities: [], particles: [], floaters: [],
       nextSpawnAt: 24,
-      petalT: 0, feverTrailT: 0
+      petalT: 0, feverTrailT: 0, puffT: 0
     };
     hudReset();
     hideOverlay();
@@ -1104,6 +1114,25 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
           rot: Math.random() * 6, vr: (Math.random() - 0.5) * 4
         });
       }
+    }
+    // 바퀴 옆 파스텔 먼지·배기 퍼프 (+ 가끔 벚꽃 꽃잎)
+    if (!G.puffT) G.puffT = 0;
+    G.puffT -= dt;
+    if (G.puffT <= 0) {
+      G.puffT = 0.085 + Math.random() * 0.07;
+      var pT = currentTheme();
+      var isPetalPuff = Math.random() < 0.14;
+      var pCols = ['#ffffff', pT.dust, '#ffe0ee', '#fff2d8'];
+      addParticle({
+        x: playerX() - (G.feverT > 0 ? W * 0.12 : W * 0.085) + (Math.random() - 0.5) * W * 0.03,
+        y: BASEY - 3 + Math.random() * 5,
+        vx: -28 - Math.random() * 46, vy: -8 - Math.random() * 26, g: 0,
+        life: 0.38 + Math.random() * 0.24, max: 0.62,
+        size: W * (isPetalPuff ? 0.013 : 0.016) * (0.75 + Math.random() * 0.7),
+        color: isPetalPuff ? pT.petal : pCols[rnd(pCols.length)],
+        type: isPetalPuff ? 'petal' : 'puff',
+        rot: Math.random() * 6, vr: (Math.random() - 0.5) * 3.6, a: isPetalPuff ? 0.8 : 0.62
+      });
     }
     refreshHud();
   }
@@ -1264,6 +1293,18 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
     Sfx.fever();
     toast('🌸 #88 핑크 레이싱카 변신! 질주 피버!');
     spawnConfetti(18);
+    // 별 폭발!
+    var bx = playerX(), by = BASEY - W * 0.14;
+    for (var bi = 0; bi < 16; bi++) {
+      var ba = Math.random() * Math.PI * 2;
+      var bsp = (120 + Math.random() * 220) * (W / 400);
+      addParticle({
+        x: bx, y: by, vx: Math.cos(ba) * bsp, vy: Math.sin(ba) * bsp - 50, g: 150,
+        life: 0.55 + Math.random() * 0.35, max: 0.9, size: W * 0.026 * (0.7 + Math.random() * 0.7),
+        color: bi % 2 ? '#ffd23f' : '#ff6fa8', type: 'star',
+        rot: Math.random() * 6, vr: (Math.random() - 0.5) * 7
+      });
+    }
   }
 
   function smash(e) {
@@ -2386,153 +2427,166 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
   }
 
   /* ============================================================
-     플레이어(스쿠터 / #88 레이싱카) 그리기
+     플레이어(스쿠터 / #88 핑크 레이싱카) 그리기 — 3D 클레이 스프라이트
      ============================================================ */
-  function drawRider(u, f) {
-    // 바퀴
-    ctx.fillStyle = '#33262e';
-    ctx.beginPath(); ctx.arc(-u * 0.62, -u * 0.28, u * 0.3, 0, Math.PI * 2); ctx.arc(u * 0.62, -u * 0.28, u * 0.3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#cdbfd0';
-    ctx.beginPath(); ctx.arc(-u * 0.62, -u * 0.28, u * 0.12, 0, Math.PI * 2); ctx.arc(u * 0.62, -u * 0.28, u * 0.12, 0, Math.PI * 2); ctx.fill();
-    // 데크
-    ctx.fillStyle = f.color;
-    ctx.strokeStyle = f.colorD;
-    ctx.lineWidth = Math.max(1, u * 0.07);
-    rr(-u * 0.92, -u * 0.66, u * 1.84, u * 0.32, u * 0.14); ctx.fill(); ctx.stroke();
-    // 핸들 기둥
-    ctx.strokeStyle = f.colorD;
-    ctx.lineWidth = u * 0.16;
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(u * 0.62, -u * 0.6); ctx.lineTo(u * 0.8, -u * 1.5); ctx.stroke();
-    ctx.strokeStyle = '#4a3540';
-    ctx.lineWidth = u * 0.13;
-    ctx.beginPath(); ctx.moveTo(u * 0.55, -u * 1.62); ctx.lineTo(u * 1.0, -u * 1.58); ctx.stroke();
-    // 헤드라이트
-    ctx.fillStyle = '#fff2a8';
-    ctx.strokeStyle = f.colorD;
-    ctx.lineWidth = Math.max(1, u * 0.06);
-    ctx.beginPath(); ctx.arc(u * 0.86, -u * 1.32, u * 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // 배달함
-    ctx.fillStyle = '#fff3df';
-    ctx.strokeStyle = '#b98a4a';
-    ctx.lineWidth = Math.max(1, u * 0.07);
-    rr(-u * 1.05, -u * 1.66, u * 0.74, u * 0.9, u * 0.1); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ff9d1e';
-    ctx.beginPath(); ctx.arc(-u * 0.68, -u * 1.24, u * 0.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#5f9a3c';
-    rr(-u * 0.72, -u * 1.5, u * 0.08, u * 0.12, u * 0.03); ctx.fill();
-    // 에그 몸통
-    ctx.fillStyle = f.body;
-    ctx.strokeStyle = '#6b4a36';
-    ctx.lineWidth = Math.max(1, u * 0.09);
-    ctx.beginPath(); ctx.ellipse(0, -u * 1.62, u * 0.66, u * 0.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // 귀
-    ctx.fillStyle = f.body;
-    ctx.beginPath(); ctx.moveTo(-u * 0.42, -u * 2.18); ctx.lineTo(-u * 0.66, -u * 2.56); ctx.lineTo(-u * 0.16, -u * 2.36); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(u * 0.42, -u * 2.18); ctx.lineTo(u * 0.66, -u * 2.56); ctx.lineTo(u * 0.16, -u * 2.36); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // 셰프 모자
-    ctx.fillStyle = '#fff';
-    ctx.strokeStyle = '#c9a37a';
-    ctx.lineWidth = Math.max(1, u * 0.06);
-    ctx.beginPath();
-    ctx.arc(-u * 0.26, -u * 2.72, u * 0.27, 0, Math.PI * 2);
-    ctx.arc(u * 0.26, -u * 2.72, u * 0.27, 0, Math.PI * 2);
-    ctx.arc(0, -u * 2.9, u * 0.3, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = f.hat;
-    ctx.strokeStyle = '#b98a4a';
-    rr(-u * 0.44, -u * 2.6, u * 0.88, u * 0.24, u * 0.1); ctx.fill(); ctx.stroke();
-    // 눈
-    ctx.fillStyle = '#3d2517';
-    ctx.beginPath(); ctx.arc(-u * 0.26, -u * 1.92, u * 0.09, 0, Math.PI * 2); ctx.arc(u * 0.26, -u * 1.92, u * 0.09, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(-u * 0.23, -u * 1.96, u * 0.03, 0, Math.PI * 2); ctx.arc(u * 0.29, -u * 1.96, u * 0.03, 0, Math.PI * 2); ctx.fill();
-    // 볼
-    ctx.fillStyle = 'rgba(255,150,170,.55)';
-    ctx.beginPath(); ctx.ellipse(-u * 0.44, -u * 1.7, u * 0.13, u * 0.08, 0, 0, Math.PI * 2); ctx.ellipse(u * 0.44, -u * 1.7, u * 0.13, u * 0.08, 0, 0, Math.PI * 2); ctx.fill();
-    // 돼지코
-    ctx.fillStyle = '#ff9fb0';
-    ctx.strokeStyle = '#d47488';
-    ctx.lineWidth = Math.max(1, u * 0.06);
-    ctx.beginPath(); ctx.ellipse(0, -u * 1.64, u * 0.28, u * 0.21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#c95a72';
-    ctx.beginPath(); ctx.ellipse(-u * 0.1, -u * 1.64, u * 0.055, u * 0.08, 0, 0, Math.PI * 2); ctx.ellipse(u * 0.1, -u * 1.64, u * 0.055, u * 0.08, 0, 0, Math.PI * 2); ctx.fill();
-    // 팔
-    ctx.strokeStyle = '#6b4a36';
-    ctx.lineWidth = u * 0.1;
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(u * 0.44, -u * 1.62); ctx.lineTo(u * 0.72, -u * 1.62); ctx.stroke();
+  function spriteReady(im) { return !!im && im.complete && im.naturalWidth > 0; }
+
+  function playerSpriteDims() {
+    var fever = G.feverT > 0;
+    var im = SPRITE_IMG[fever ? 'racecar88' : G.friend.id];
+    var ok = spriteReady(im);
+    var targetW = fever ? clamp(W * 0.37, 150, 175) : clamp(W * 0.27, 112, 138);
+    var iw = ok ? im.naturalWidth : (fever ? 460 : 420);
+    var ih = ok ? im.naturalHeight : (fever ? 265 : 390);
+    return { fever: fever, im: im, ok: ok, sw: targetW, sh: targetW * ih / iw };
   }
 
-  function drawRaceCar(u, f, t) {
-    // 배기 불꽃
-    ctx.fillStyle = 'rgba(255,150,60,.9)';
-    var fl = u * (0.26 + 0.12 * Math.sin(t * 30));
+  /* 로드 실패 대비 간단한 대체 도형 */
+  function fallbackRider(sw, sh, f) {
+    var u = sw / 2;
+    ctx.fillStyle = '#33262e';
     ctx.beginPath();
-    ctx.ellipse(-u * 0.42, -u * 0.28, u * 0.16, fl * 0.6, 0, 0, Math.PI * 2);
-    ctx.ellipse(u * 0.42, -u * 0.28, u * 0.16, fl * 0.6, 0, 0, Math.PI * 2);
+    ctx.arc(-u * 0.62, -sh * 0.08, sh * 0.09, 0, Math.PI * 2);
+    ctx.arc(u * 0.62, -sh * 0.08, sh * 0.09, 0, Math.PI * 2);
     ctx.fill();
-    // 뒤 바퀴
-    ctx.fillStyle = '#2b1b2e';
-    rr(-u * 1.24, -u * 0.74, u * 0.42, u * 0.68, u * 0.12); ctx.fill();
-    rr(u * 0.82, -u * 0.74, u * 0.42, u * 0.68, u * 0.12); ctx.fill();
-    // 몸통
-    var g = ctx.createLinearGradient(0, -u * 1.5, 0, -u * 0.3);
-    g.addColorStop(0, '#ff8cc0'); g.addColorStop(0.5, '#ff4f95'); g.addColorStop(1, '#d62f76');
-    ctx.fillStyle = g;
-    ctx.strokeStyle = '#9c1a55';
-    ctx.lineWidth = Math.max(1.2, u * 0.08);
-    rr(-u * 1.05, -u * 1.28, u * 2.1, u * 0.86, u * 0.22); ctx.fill(); ctx.stroke();
-    // 레이싱 스트라이프
-    ctx.fillStyle = 'rgba(255,255,255,.85)';
-    rr(-u * 0.14, -u * 1.26, u * 0.28, u * 0.84, u * 0.06); ctx.fill();
-    // 스포일러
-    ctx.fillStyle = '#ffd23f';
-    ctx.strokeStyle = '#9c1a55';
-    rr(-u * 1.14, -u * 1.5, u * 2.28, u * 0.22, u * 0.1); ctx.fill(); ctx.stroke();
-    rr(-u * 0.8, -u * 1.36, u * 0.16, u * 0.14, u * 0.04); ctx.fill();
-    rr(u * 0.64, -u * 1.36, u * 0.16, u * 0.14, u * 0.04); ctx.fill();
-    // #88 배지
-    ctx.fillStyle = '#fff';
-    ctx.strokeStyle = '#9c1a55';
-    ctx.lineWidth = Math.max(1, u * 0.06);
-    ctx.beginPath(); ctx.arc(0, -u * 0.82, u * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#d62f76';
-    ctx.font = '900 ' + Math.round(u * 0.34) + 'px "Trebuchet MS",sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('88', 0, -u * 0.8);
-    // 미등
-    ctx.fillStyle = '#ffe066';
-    rr(-u * 0.88, -u * 0.72, u * 0.24, u * 0.14, u * 0.06); ctx.fill();
-    rr(u * 0.64, -u * 0.72, u * 0.24, u * 0.14, u * 0.06); ctx.fill();
-    // 하트 안테나
-    ctx.strokeStyle = '#9c1a55';
-    ctx.lineWidth = u * 0.06;
-    ctx.beginPath(); ctx.moveTo(u * 0.62, -u * 1.48); ctx.lineTo(u * 0.72, -u * 1.86); ctx.stroke();
-    drawHeart(u * 0.74, -u * 1.98, u * 0.16, '#ff5fa2');
-    // 운전석 에그 머리
+    ctx.fillStyle = f.color;
+    ctx.strokeStyle = f.colorD;
+    ctx.lineWidth = Math.max(1, sw * 0.03);
+    rr(-u * 0.9, -sh * 0.26, u * 1.8, sh * 0.15, sh * 0.06); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ff9d1e';
+    ctx.strokeStyle = '#c9660a';
+    ctx.beginPath(); ctx.arc(-u * 0.52, -sh * 0.62, u * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = f.body;
     ctx.strokeStyle = '#6b4a36';
-    ctx.lineWidth = Math.max(1, u * 0.08);
-    ctx.beginPath(); ctx.ellipse(-u * 0.05, -u * 1.72, u * 0.42, u * 0.44, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = Math.max(1, sw * 0.035);
+    ctx.beginPath(); ctx.ellipse(u * 0.06, -sh * 0.58, u * 0.42, sh * 0.26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fff';
     ctx.strokeStyle = '#c9a37a';
-    ctx.lineWidth = Math.max(1, u * 0.06);
     ctx.beginPath();
-    ctx.arc(-u * 0.2, -u * 2.16, u * 0.17, 0, Math.PI * 2);
-    ctx.arc(u * 0.1, -u * 2.16, u * 0.17, 0, Math.PI * 2);
-    ctx.arc(-u * 0.05, -u * 2.28, u * 0.19, 0, Math.PI * 2);
+    ctx.arc(u * 0.06 - u * 0.16, -sh * 0.86, u * 0.15, 0, Math.PI * 2);
+    ctx.arc(u * 0.06 + u * 0.16, -sh * 0.86, u * 0.15, 0, Math.PI * 2);
+    ctx.arc(u * 0.06, -sh * 0.94, u * 0.17, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = f.hat;
-    ctx.strokeStyle = '#b98a4a';
-    rr(-u * 0.3, -u * 2.07, u * 0.5, u * 0.15, u * 0.06); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#3d2517';
-    ctx.beginPath(); ctx.arc(-u * 0.2, -u * 1.76, u * 0.05, 0, Math.PI * 2); ctx.arc(u * 0.12, -u * 1.76, u * 0.05, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ff9fb0';
-    ctx.strokeStyle = '#d47488';
-    ctx.lineWidth = Math.max(1, u * 0.05);
-    ctx.beginPath(); ctx.ellipse(-u * 0.05, -u * 1.6, u * 0.17, u * 0.13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    rr(u * 0.06 - u * 0.22, -sh * 0.84, u * 0.44, sh * 0.08, sh * 0.04); ctx.fill();
+  }
+  function fallbackRaceCar(sw, sh, f) {
+    var u = sw / 2;
+    ctx.save();
+    ctx.fillStyle = '#2b1b2e';
+    rr(-u * 0.9, -sh * 0.22, u * 0.32, sh * 0.22, sh * 0.05); ctx.fill();
+    rr(u * 0.58, -sh * 0.22, u * 0.32, sh * 0.22, sh * 0.05); ctx.fill();
+    var g = ctx.createLinearGradient(0, -sh, 0, 0);
+    g.addColorStop(0, '#ff8cc0'); g.addColorStop(1, '#d62f76');
+    ctx.fillStyle = g;
+    ctx.strokeStyle = '#9c1a55';
+    ctx.lineWidth = Math.max(1, sw * 0.02);
+    rr(-u * 0.85, -sh * 0.66, u * 1.7, sh * 0.5, sh * 0.14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 ' + Math.round(sh * 0.26) + 'px "Trebuchet MS",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('88', 0, -sh * 0.4);
+    ctx.fillStyle = f.body;
+    ctx.strokeStyle = '#6b4a36';
+    ctx.beginPath(); ctx.ellipse(0, -sh * 0.8, u * 0.18, sh * 0.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawShieldBubble(cx, cy, r) {
+    var t = G.t;
+    r *= 1 + 0.04 * Math.sin(t * 5);
+    ctx.save();
+    ctx.translate(cx, cy);
+    var g = ctx.createRadialGradient(-r * 0.28, -r * 0.32, r * 0.08, 0, 0, r);
+    g.addColorStop(0, 'rgba(215,255,245,.22)');
+    g.addColorStop(0.68, 'rgba(140,232,255,.14)');
+    g.addColorStop(1, 'rgba(105,205,255,.36)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(150,240,220,.88)';
+    ctx.lineWidth = Math.max(2, r * 0.045);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.72)';
+    ctx.lineWidth = Math.max(1.5, r * 0.03);
+    var sw2 = Math.sin(t * 1.8) * 0.16;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.88, -2.5 + sw2, -1.65 + sw2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.88, 0.5 - sw2, 0.95 - sw2); ctx.stroke();
+    // 방패 개수만큼 작은 반짝임
+    for (var i = 0; i < G.shield; i++) {
+      var a = t * 1.6 + i * Math.PI;
+      drawStarShape(Math.cos(a) * r * 0.98, Math.sin(a) * r * 0.98, r * 0.075, t + i, '#e8fff8', 0.42, 'rgba(110,210,180,.8)');
+    }
+    ctx.restore();
+  }
+
+  function drawMagnetRing(cx, cy, r) {
+    var t = G.t;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(t * 2.4);
+    var pulse = 1 + 0.05 * Math.sin(t * 8);
+    ctx.scale(pulse, pulse);
+    ctx.strokeStyle = 'rgba(90,140,236,.5)';
+    ctx.lineWidth = Math.max(2, r * 0.04);
+    ctx.setLineDash([r * 0.38, r * 0.24]);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    for (var i = 0; i < 8; i++) {
+      var a = i * Math.PI / 4;
+      var rr2 = r * (1.0 + 0.06 * Math.sin(t * 6 + i));
+      drawStarShape(Math.cos(a) * rr2, Math.sin(a) * rr2, r * 0.085 * (0.75 + 0.35 * Math.sin(t * 10 + i)), a, i % 2 ? '#8fd8ff' : '#ffffff', 0.4, null);
+    }
+    ctx.restore();
+  }
+
+  function drawFeverAura(px, py, sw, sh) {
+    var t = G.t;
+    var cy = py - sh * 0.52;
+    var r = sw * 0.82;
+    var g = ctx.createRadialGradient(px, cy, r * 0.15, px, cy, r);
+    g.addColorStop(0, 'rgba(255,220,120,.55)');
+    g.addColorStop(0.45, 'rgba(255,120,190,.34)');
+    g.addColorStop(1, 'rgba(255,120,190,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(px, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.translate(px, cy);
+    ctx.rotate(t * 1.6);
+    ctx.fillStyle = 'rgba(255,220,130,.28)';
+    for (var i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(r * 0.98, -r * 0.09);
+      ctx.lineTo(r * 0.98, r * 0.09);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    for (var k = 0; k < 4; k++) {
+      var a = t * 2.2 + k * Math.PI / 2;
+      var rr2 = r * (0.78 + 0.1 * Math.sin(t * 5 + k));
+      drawStarShape(px + Math.cos(a) * rr2, cy + Math.sin(a) * rr2 * 0.8, sw * 0.048 * (0.8 + 0.3 * Math.sin(t * 8 + k)), t + k, k % 2 ? '#ffd23f' : '#ff8cc6', 0.45, null);
+    }
+  }
+
+  function drawSpeedLines(px, py, sw, sh) {
+    var t = G.t;
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (var i = 0; i < 10; i++) {
+      var seed = i * 1.37;
+      var y = py - sh * (0.14 + (i % 5) * 0.2) + Math.sin(t * 18 + seed) * 3;
+      var side = (i % 2 === 0) ? -1 : 1;
+      var len = sw * (0.42 + 0.3 * Math.abs(Math.sin(t * 9 + seed)));
+      var x0 = px + side * (sw * 0.56 + ((t * 420 + i * 47) % 64));
+      ctx.strokeStyle = i % 3 === 0 ? 'rgba(255,225,140,.78)' : 'rgba(255,140,200,.68)';
+      ctx.lineWidth = Math.max(1.5, sw * 0.013);
+      ctx.beginPath();
+      ctx.moveTo(x0, y);
+      ctx.lineTo(x0 + side * len, y);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function drawPlayer() {
@@ -2540,37 +2594,85 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
     var px = playerX();
     var py = BASEY + G.jumpY;
     var jh = G.jumpH;
-    var u = W * 0.086;
-    // 그림자
-    var sh = Math.max(0.45, 1 - jh / (W * 0.55));
-    drawShadow(px, BASEY + 6, u * 1.15 * sh, 0.24);
+    var dims = playerSpriteDims();
+    var sw = dims.sw, sh = dims.sh;
+
+    // 바닥 부드러운 타원형 그림자 (점프 높이에 따라 작아지고 연해짐)
+    var shk = Math.max(0.42, 1 - jh / (W * 0.42));
+    var rx = sw * 0.40 * shk;
+    ctx.save();
+    ctx.translate(px, BASEY + 8);
+    ctx.scale(1, 0.34);
+    var sg = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx);
+    sg.addColorStop(0, 'rgba(58,36,24,' + (0.30 * shk * shk) + ')');
+    sg.addColorStop(0.65, 'rgba(58,36,24,' + (0.15 * shk * shk) + ')');
+    sg.addColorStop(1, 'rgba(58,36,24,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
     if (G.invT > 0 && G.feverT <= 0) {
-      ctx.globalAlpha = (Math.floor(G.t * 14) % 2 === 0) ? 0.4 : 1;
+      ctx.globalAlpha = (Math.floor(G.t * 14) % 2 === 0) ? 0.45 : 1;
     }
+
+    // 피버 황금/핑크 아우라
+    if (dims.fever) drawFeverAura(px, py, sw, sh);
+
     ctx.save();
     ctx.translate(px, py);
-    ctx.rotate(G.lean);
-    var sy = jh > 0 ? 1.05 : 1 + Math.sin(G.t * 18) * 0.012;
-    ctx.scale(1, sy);
-    if (G.feverT > 0) {
-      var ag = ctx.createRadialGradient(0, -u * 1.4, u * 0.2, 0, -u * 1.4, u * 2.5);
-      ag.addColorStop(0, 'rgba(255,140,200,.5)'); ag.addColorStop(1, 'rgba(255,140,200,0)');
-      ctx.fillStyle = ag;
-      ctx.beginPath(); ctx.arc(0, -u * 1.4, u * 2.5, 0, Math.PI * 2); ctx.fill();
-      drawRaceCar(u, f, G.t);
+    // 엔진 진동 (아주 살짝 위아래 바운스)
+    var vib = Math.sin(G.t * 34) * (dims.fever ? 1.6 : 1.1) * (H / 800);
+    ctx.translate(0, vib);
+    // 차선 드리프트 기울기 + 미세 스쿼시/스트레치
+    var drift = Math.min(1, Math.abs(G.lean) / 0.34);
+    ctx.rotate(G.lean * (dims.fever ? 0.95 : 1.15));
+    var squashY = jh > 0 ? 1.06 : 1 + Math.sin(G.t * 20) * 0.008;
+    var sx = 1 + drift * 0.07 - (jh > 0 ? 0.02 : 0);
+    ctx.scale(sx, squashY - drift * 0.045);
+
+    if (dims.ok) {
+      ctx.drawImage(dims.im, -sw / 2, -sh + 2, sw, sh);
+    } else if (dims.fever) {
+      fallbackRaceCar(sw, sh, f);
     } else {
-      drawRider(u, f);
+      fallbackRider(sw, sh, f);
     }
     ctx.restore();
+
     ctx.globalAlpha = 1;
+
+    // 방패 보유 시 은은한 민트/하늘 반투명 버블 링
+    if (G.shield > 0) drawShieldBubble(px, py - sh * 0.48, sw * 0.56);
+    // 자석 보유 시 반짝이는 자석 링
+    if (G.magnetT > 0) drawMagnetRing(px, py - sh * 0.45, sw * 0.62);
+    // 피버 스피드 라인
+    if (dims.fever) drawSpeedLines(px, py, sw, sh);
   }
 
   /* ============================================================
      파티클 · 플로터 · 메인 draw
      ============================================================ */
+  function drawPuffs() {
+    for (var i = 0; i < G.particles.length; i++) {
+      var p = G.particles[i];
+      if (p.type !== 'puff') continue;
+      var a = Math.max(0, Math.min(1, p.life / p.max));
+      ctx.globalAlpha = a * (p.a || 1);
+      var pr = p.size * (1.6 - 0.6 * a);
+      var pg = ctx.createRadialGradient(p.x, p.y, pr * 0.12, p.x, p.y, pr);
+      pg.addColorStop(0, p.color);
+      pg.addColorStop(0.55, p.color);
+      pg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.arc(p.x, p.y, pr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function drawParticles() {
     for (var i = 0; i < G.particles.length; i++) {
       var p = G.particles[i];
+      if (p.type === 'puff') continue;
       var a = Math.max(0, Math.min(1, p.life / p.max));
       ctx.globalAlpha = a * (p.a || 1);
       if (p.type === 'petal') {
@@ -2632,6 +2734,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
     drawRoad(T);
     drawScenery(T);
     drawEntities(T);
+    drawPuffs();
     drawPlayer();
     drawParticles();
     drawFloaters();
