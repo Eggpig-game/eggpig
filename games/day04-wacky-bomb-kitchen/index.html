@@ -1398,6 +1398,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
         showBanner('무한 폭주 주방', '🔥 폭주 Lv.' + (afterLv + 1), '속도가 올라갔다! 버텨 내!', 1100, 'intro');
       }
     }
+    syncRecords();
     refreshHud();
   }
 
@@ -1490,6 +1491,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
       toast('🔥 ' + G.combo + '연속 콤보! 점수 ×' + mult + ' 배율!');
       Sfx.comboUp();
     }
+    syncRecords();
     refreshHud();
   }
 
@@ -1513,6 +1515,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
     Sfx.stageClear();
     burst(PAN_X, RING_Y, '#ffd23e', 28, 0.8);
     burstRainbow(PAN_X, RING_Y, 16);
+    syncRecords();
     refreshHud();
   }
 
@@ -1646,6 +1649,14 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
   /* ============================================================
      시작 / 종료 / 일시정지
      ============================================================ */
+  function syncRecords() {
+    if (!G) return;
+    var changed = false;
+    if (G.score > records.best) { records.best = G.score; G.newBest = true; changed = true; }
+    if (G.maxCombo > records.bestCombo) { records.bestCombo = G.maxCombo; G.newCombo = true; changed = true; }
+    if (changed) { saveRecords(records); refreshStartRecords(); }
+  }
+
   function startRun() {
     var f = FRIENDS[selectedFriend] || FRIENDS[0];
     var maxH = 3 + (f.id === 'egggom' ? 1 : 0);
@@ -1659,7 +1670,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
       gauge: 0, fever: false, feverT: 0,
       items: [], flyers: [], parts: [], pops: [], rings: [], delayed: [],
       spawnT: 0.35, panFlipT: 0, knockT: 0, knockCd: 0, knockDir: 1, knockDur: 0.24, shake: 0, flash: 0,
-      friend: f, bombInBand: false, cause: ''
+      friend: f, bombInBand: false, cause: '', newBest: false, newCombo: false
     };
     hideOverlay(); hideBanner(); clearToast();
     elChefIco.src = f.icon; elChefName.textContent = f.name;
@@ -1679,9 +1690,8 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
     G.cause = cause;
     G.bombInBand = false;
     Sfx.gameOver();
-    var newBest = false, newCombo = false;
-    if (G.score > records.best) { records.best = G.score; newBest = true; }
-    if (G.maxCombo > records.bestCombo) { records.bestCombo = G.maxCombo; newCombo = true; }
+    syncRecords();
+    var newBest = !!G.newBest, newCombo = !!G.newCombo;
     saveRecords(records);
     refreshStartRecords();
     var reached;
