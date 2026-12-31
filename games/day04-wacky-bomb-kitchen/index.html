@@ -1224,7 +1224,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
       setW(elFeverBar, (G.feverT / 5) * 100);
       setTxt(elFeverTxt, '🌈 피버 ' + Math.max(0, G.feverT).toFixed(1) + 's');
       if (elFeverWrap && elFeverWrap.classList.contains('on') !== true) elFeverWrap.classList.add('on');
-      setTxt(elFeverChip, '🌈 피버 ' + Math.max(0, G.feverT).toFixed(1) + 's');
+      setTxt(elFeverChip, '🌈 점수 2배!');
       if (elFeverChip && elFeverChip.classList.contains('hidden') !== false) elFeverChip.classList.remove('hidden');
     } else {
       setW(elFeverBar, G.gauge);
@@ -1304,7 +1304,6 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
     showBanner('FEVER', '🌈 마법 가루 피버!!', '5초 동안 모든 폭탄이 황금 별가루 계란으로! 점수 2배!', 1500, 'fever');
     Sfx.feverStart();
     addPop(PAN_X, RING_Y - 24 * S, 'FEVER!!', '#ff4f95', 26 * S, 1.2);
-    toast('🌈 마법 가루 피버! 지금은 탭할 때마다 2배 점수!');
     refreshHud();
   }
 
@@ -2209,11 +2208,11 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
 
   function drawFeverOverlay(ctx, tt) {
     ctx.save();
-    ctx.globalAlpha = 0.3;
-    for (var k = 0; k < 4; k++) {
-      ctx.strokeStyle = 'hsla(' + ((tt * 140 + k * 90) % 360) + ',95%,68%,1)';
-      ctx.lineWidth = 12 * S;
-      ctx.strokeRect(4 * S + k * 5 * S, 4 * S + k * 5 * S, W - 8 * S - k * 10 * S, H - 8 * S - k * 10 * S);
+    ctx.globalAlpha = 0.22;
+    for (var k = 0; k < 3; k++) {
+      ctx.strokeStyle = 'hsla(' + ((tt * 140 + k * 110) % 360) + ',95%,68%,1)';
+      ctx.lineWidth = 9 * S;
+      ctx.strokeRect(3 * S + k * 5 * S, 3 * S + k * 5 * S, W - 6 * S - k * 10 * S, H - 6 * S - k * 10 * S);
     }
     ctx.globalAlpha = 1;
     for (var j = 0; j < 12; j++) {
