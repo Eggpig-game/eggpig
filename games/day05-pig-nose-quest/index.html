@@ -324,7 +324,17 @@ a{color:inherit;text-decoration:none}
 .forecast .ftxt b{display:block;font-size:12px;font-weight:900;color:#42265f}
 .forecast .ftxt small{display:block;font-size:10px;font-weight:800;color:#7c5aa8}
 .forecast.warn{border-color:#f0a24a;background:linear-gradient(180deg,#fffaf0,#ffeccf)}
-.battle-log{flex:0 0 auto;margin:6px 12px 0;min-height:50px;max-height:72px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.arena{position:relative;flex:1 1 auto;min-height:110px;margin:0 12px;border-radius:24px;overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(80% 60% at 50% 36%,rgba(255,255,255,.9) 0%,rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,240,250,.78),rgba(224,208,255,.66) 62%,rgba(255,220,190,.68));
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.75),0 6px 16px rgba(80,40,130,.1)}
+.arena-floor{position:absolute;left:50%;bottom:10%;width:66%;height:17%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(120,70,170,.32),rgba(120,70,170,0))}
+.arena-halo{position:absolute;width:min(72vw,290px);aspect-ratio:1/1;border-radius:50%;opacity:.6;animation:spin 22s linear infinite;
+  background:conic-gradient(from 0deg,rgba(255,255,255,0),#ffe9a8 70deg,#ffb0d0 140deg,rgba(255,255,255,0) 200deg,#c7b0ff 270deg,rgba(255,255,255,0) 340deg);
+  -webkit-mask:radial-gradient(circle,transparent 58%,#000 60%,#000 64%,transparent 66%);mask:radial-gradient(circle,transparent 58%,#000 60%,#000 64%,transparent 66%)}
+.arena-boss{position:relative;z-index:1;font-size:clamp(74px,19vh,138px);line-height:1;filter:drop-shadow(0 12px 14px rgba(80,30,120,.3));animation:bossBob 2.6s ease-in-out infinite}
+.arena-boss.hit{animation:bossHit .34s ease both}
+@keyframes bossHit{0%{transform:translateX(0) scale(1)}25%{transform:translateX(-10px) scale(.93) rotate(-4deg)}60%{transform:translateX(8px) scale(1.05) rotate(3deg)}100%{transform:translateX(0) scale(1)}}
+.battle-log{flex:0 0 auto;margin:6px 12px 0;min-height:44px;max-height:66px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
 .battle-log div{font-size:10.5px;font-weight:800;color:#5c3f85;background:rgba(255,252,246,.72);border-radius:10px;padding:2px 8px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .battle-log div:last-child{font-size:11.5px;font-weight:900;color:#3d2b52;background:rgba(255,252,246,.95)}
 .party-row{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:7px 10px 0}
@@ -343,7 +353,7 @@ a{color:inherit;text-decoration:none}
 .fcard.active .fn{color:#2f1650}
 .fcard.ko{filter:grayscale(.85) opacity(.62)}
 .fcard.ko .cd{background:#b34a4a}
-.action-zone{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;padding:6px 10px calc(var(--safe-b) + 10px)}
+.action-zone{flex:0 0 auto;display:flex;flex-direction:column;gap:7px;padding:8px 10px calc(var(--safe-b) + 10px)}
 .act-main{display:flex;gap:7px}
 .act-btn{flex:1;min-height:52px;border-radius:16px;padding:6px 8px;display:flex;align-items:center;gap:7px;text-align:left;border:1.5px solid rgba(138,92,240,.3);background:linear-gradient(180deg,#fffdf8,#fff1e6);box-shadow:0 3px 0 rgba(140,100,200,.24),0 6px 10px rgba(80,40,130,.12);transition:transform .1s ease}
 .act-btn:active{transform:translateY(2px) scale(.99)}
@@ -604,6 +614,7 @@ a{color:inherit;text-decoration:none}
       <button class="rbtn" type="button" data-act="sound" data-i18n-aria="sound.on" aria-label="효과음"><span class="snd-ico" aria-hidden="true">🔊</span></button>
     </header>
     <div class="boss-zone" id="bossZone"></div>
+    <div class="arena" id="arena" aria-hidden="true"></div>
     <div class="battle-log" id="battleLog" aria-live="polite"></div>
     <div class="party-row" id="battleParty"></div>
     <div class="action-zone" id="battleActions"></div>
@@ -1733,6 +1744,12 @@ a{color:inherit;text-decoration:none}
         '<div class="st-row">' + st + weakTxt + '</div></div></div>' +
         '<div class="forecast' + fcls + '"><div class="femo">' + PEMO[pat] + '</div>' +
         '<div class="ftxt"><b>' + esc(t('bt.forecast')) + ': ' + esc(t('p.' + pat)) + '</b><small>' + esc(t('p.' + pat + '.d')) + '</small></div></div>';
+    }
+    var arena = $('arena');
+    if (arena) {
+      var hl = B.log.length ? B.log[B.log.length - 1].k : '';
+      var hitCls = (hl === 'lg.hit' || hl === 'lg.sauce') ? ' hit' : '';
+      arena.innerHTML = '<div class="arena-halo"></div><div class="arena-floor"></div><div class="arena-boss' + hitCls + '">' + reg.bossEmoji + '</div>';
     }
     var logEl = $('battleLog');
     if (logEl) {
