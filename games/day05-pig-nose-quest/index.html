@@ -342,7 +342,7 @@ a{color:inherit;text-decoration:none}
 .arena-boss.hit{animation:bossHit .34s ease both}
 @keyframes bossHit{0%{transform:translateX(0) scale(1)}25%{transform:translateX(-10px) scale(.93) rotate(-4deg)}60%{transform:translateX(8px) scale(1.05) rotate(3deg)}100%{transform:translateX(0) scale(1)}}
 .battle-log{flex:0 0 auto;margin:6px 12px 0;min-height:44px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
-.battle-log div{font-size:10.5px;font-weight:800;color:#5c3f85;background:rgba(255,252,246,.72);border-radius:10px;padding:2px 8px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.battle-log div{font-size:10.5px;font-weight:800;color:#5c3f85;background:rgba(255,252,246,.72);border-radius:10px;padding:2px 8px;line-height:1.35;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .battle-log div:last-child{font-size:11.5px;font-weight:900;color:#3d2b52;background:rgba(255,252,246,.95)}
 .party-row{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:7px 10px 0}
 .fcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px 4px;border-radius:14px;border:1.5px solid rgba(138,92,240,.22);background:rgba(255,252,246,.86);box-shadow:0 2px 6px rgba(80,40,130,.1);transition:transform .1s ease,border-color .15s ease,background .15s ease}
@@ -366,8 +366,8 @@ a{color:inherit;text-decoration:none}
 .act-btn:active{transform:translateY(2px) scale(.99)}
 .act-btn .em{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(138,92,240,.2)}
 .act-btn .tx{flex:1;min-width:0}
-.act-btn .tx b{display:block;font-size:12px;font-weight:900;color:#42265f;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
-.act-btn .tx small{display:block;font-size:9px;font-weight:800;color:#7c5aa8;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.act-btn .tx b{display:block;font-size:12px;font-weight:900;color:#42265f;line-height:1.2;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.act-btn .tx small{display:block;font-size:9px;font-weight:800;color:#7c5aa8;line-height:1.25;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .act-btn.primary{background:linear-gradient(180deg,#ffe9a8 0%,#ffc24d 40%,#ff8a4a 100%);border-color:#f0a24a;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 0 #c05a12,0 8px 14px rgba(130,60,10,.28)}
 .act-btn.primary .tx b{color:#5a2a00}
 .act-btn.primary .tx small{color:#7a4a10}
