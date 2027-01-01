@@ -383,7 +383,8 @@ a{color:inherit;text-decoration:none}
 .hint-line{text-align:center;font-size:10px;font-weight:800;color:#7c5aa8;min-height:14px}
 
 /* 타이밍 오버레이 */
-#battle.timing-on .action-zone{visibility:hidden}
+#battle.timing-on .action-zone{display:none}
+#battle.timing-on .timing-wrap{position:relative;left:auto;right:auto;bottom:auto;z-index:5;flex:0 0 auto;border-radius:22px 22px 0 0;padding-top:12px;padding-bottom:calc(var(--safe-b) + 12px);gap:8px;box-shadow:0 -6px 18px rgba(20,5,40,.28)}
 .timing-wrap{position:absolute;left:0;right:0;bottom:0;z-index:25;padding:16px 14px calc(var(--safe-b) + 16px);border-radius:26px 26px 0 0;
   background:linear-gradient(180deg,rgba(42,22,74,.97) 0%,rgba(40,20,70,.98) 55%,rgba(34,16,62,1) 100%);box-shadow:0 -10px 30px rgba(20,5,40,.4);display:flex;flex-direction:column;align-items:center;gap:10px;animation:ovIn .16s ease both}
 .timing-title{font-size:16px;font-weight:900;color:#fff;letter-spacing:.02em;text-shadow:0 2px 6px rgba(0,0,0,.4)}
