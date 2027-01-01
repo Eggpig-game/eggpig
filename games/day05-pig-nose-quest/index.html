@@ -1142,7 +1142,7 @@ a{color:inherit;text-decoration:none}
       shield: 0, stun: 0, curse: 0, precision: 0, critBuff: 0, rage: 0,
       usedIdx: -1, stolen: false, enraged: false, outcome: null, turn: 1, log: [], reward: [], unlockedNew: false
     };
-    bLog('log.intro', { b: t('b.' + r) });
+    bLog('lg.intro', { b: t('b.' + r) });
     S.screen = 'battle';
     sfx('boss');
     return S.battle;
@@ -1207,7 +1207,7 @@ a{color:inherit;text-decoration:none}
         if (p.hp <= 0) { p.hp = Math.max(1, Math.round(p.maxHp * 0.35)); healed = 40; }
         else { var before = p.hp; p.hp = Math.min(p.maxHp, p.hp + 40); if (p.hp - before > healed) healed = p.hp - before; }
       }
-      bLog('log.soup', { d: 40 });
+      bLog('lg.soup', { d: 40 });
       sfx('heal');
       afterPlayerAction(-1);
       return true;
@@ -1215,7 +1215,7 @@ a{color:inherit;text-decoration:none}
     if (key === 'bubble') {
       S.items.bubble--;
       B.shield = 1;
-      bLog('log.guard', {});
+      bLog('lg.guard', {});
       sfx('shield');
       afterPlayerAction(-1);
       return true;
@@ -1226,9 +1226,9 @@ a{color:inherit;text-decoration:none}
     var B = S.battle, p = S.party[i];
     if (!p || p.hp <= 0) return;
     p.hp = Math.max(0, p.hp - d);
-    bLog('log.hurt', { f: fname(p.id), d: d });
+    bLog('lg.hurt', { f: fname(p.id), d: d });
     if (p.hp <= 0) {
-      bLog('log.ko', { f: fname(p.id) });
+      bLog('lg.ko', { f: fname(p.id) });
       if (i === S.active) ensureActive();
     }
   }
@@ -1241,7 +1241,7 @@ a{color:inherit;text-decoration:none}
     var B = S.battle;
     for (var i = 0; i < S.party.length; i++) if (S.party[i].hp > 0) return false;
     B.outcome = 'lose'; B.phase = 'over';
-    bLog('log.wipe', {});
+    bLog('lg.wipe', {});
     sfx('lose');
     return true;
   }
@@ -1260,11 +1260,11 @@ a{color:inherit;text-decoration:none}
       ensureActive();
     } else if (pat === 'shield') {
       B.boss.shield = 1;
-      bLog('log.shieldUp', {});
+      bLog('lg.shieldUp', {});
       sfx('shield');
     } else if (pat === 'curse') {
       B.curse = 2;
-      bLog('log.cursed', {});
+      bLog('lg.cursed', {});
     }
     checkWipe();
   }
@@ -1273,7 +1273,7 @@ a{color:inherit;text-decoration:none}
     B.phase = 'resolve';
     if (B.stun > 0) {
       B.stun--;
-      bLog('log.stunned', {});
+      bLog('lg.stunned', {});
       B.boss.pi = (B.boss.pi + 1) % reg.patterns.length;
       return;
     }
@@ -1281,7 +1281,7 @@ a{color:inherit;text-decoration:none}
     B.boss.pi = (B.boss.pi + 1) % reg.patterns.length;
     if (B.shield > 0) {
       B.shield = 0;
-      bLog('log.blocked', {});
+      bLog('lg.blocked', {});
       sfx('shield');
       return;
     }
@@ -1295,7 +1295,7 @@ a{color:inherit;text-decoration:none}
     if (B.boss.hp <= 0) { victory(); return; }
     if (B.region === 4 && !B.enraged && bossEnraged()) {
       B.enraged = true;
-      bLog('log.enrage', {});
+      bLog('lg.enrage', {});
     }
     bossTurn();
     if (B.outcome) return;
@@ -1322,7 +1322,7 @@ a{color:inherit;text-decoration:none}
       B.boss.shield = 0;
       S.items.sauce = Math.max(0, (S.items.sauce || 0) - 1);
       res.dmg = dmgS;
-      bLog('log.sauce', { d: dmgS });
+      bLog('lg.sauce', { d: dmgS });
       if (B.critBuff > 0) B.critBuff--;
       if (B.curse > 0) B.curse--;
       sfx(tr.grade === 'miss' ? 'miss' : 'crit');
@@ -1346,8 +1346,8 @@ a{color:inherit;text-decoration:none}
     if (B.boss.shield) B.boss.shield = 0;
     B.boss.hp = Math.max(0, B.boss.hp - dmg);
     res.dmg = dmg;
-    bLog('log.hit', { f: fname(fid), s: (pend.kind === 'basic' ? t('act.basic') : t('sk.' + fid)), d: dmg, grade: tr.grade, weak: weak, crit: crit });
-    if (broke) bLog('log.shieldBroken', {});
+    bLog('lg.hit', { f: fname(fid), s: (pend.kind === 'basic' ? t('act.basic') : t('sk.' + fid)), d: dmg, grade: tr.grade, weak: weak, crit: crit });
+    if (broke) bLog('lg.shieldBroken', {});
     if (tr.grade === 'perfect') sfx('perfect');
     else if (tr.grade === 'good') sfx('good');
     else sfx('miss');
@@ -1355,7 +1355,7 @@ a{color:inherit;text-decoration:none}
     if (pend.kind === 'skill') {
       if (fid === 'eggpig') {
         B.rage = Math.min(4, B.rage + 1);
-        bLog('log.rageUp', { n: B.rage });
+        bLog('lg.rageUp', { n: B.rage });
       } else if (B.rage > 0) {
         B.rage = 0;
       }
@@ -1363,8 +1363,8 @@ a{color:inherit;text-decoration:none}
       if (fid === 'eggmung') {
         B.shield = 1;
         S.knownWeak[B.region] = true;
-        bLog('log.shieldReady', {});
-        bLog('log.weakFound', { f: fname(bossWeakOf(B)) });
+        bLog('lg.shieldReady', {});
+        bLog('lg.weakFound', { f: fname(bossWeakOf(B)) });
         sfx('shield');
       } else if (fid === 'eggnayng') {
         B.critBuff = 3;
@@ -1372,20 +1372,20 @@ a{color:inherit;text-decoration:none}
           var it = REGIONS[B.region].pool[0];
           bagAdd(it, 1);
           B.stolen = true;
-          bLog('log.stole', { i: ingName(it) });
+          bLog('lg.stole', { i: ingName(it) });
           sfx('steal');
         }
       } else if (fid === 'eggto') {
         B.precision = 1;
         cdReduce = true;
-        bLog('log.precision', {});
+        bLog('lg.precision', {});
       } else if (fid === 'egggom') {
         var heal = Math.round(f.maxHp * 0.25);
         var before = f.hp;
         f.hp = Math.min(f.maxHp, f.hp + heal);
-        bLog('log.heal', { f: fname(fid), d: f.hp - before });
+        bLog('lg.heal', { f: fname(fid), d: f.hp - before });
         B.stun = 1;
-        bLog('log.stunReady', {});
+        bLog('lg.stunReady', {});
         sfx('heal');
       }
       S.party[S.active].cd = SKILLS[fid].cd;
@@ -1586,7 +1586,7 @@ a{color:inherit;text-decoration:none}
         h += '<button class="' + cls + '" type="button" data-act="region" data-r="' + i + '" style="left:' + reg.pos[0] + '%;top:' + reg.pos[1] + '%;--c:' + (locked ? '#cfc4e0' : reg.color) + '"' + (locked ? ' aria-disabled="true"' : '') + '>' +
           flag +
           '<span class="node-ring"><span class="node-emoji">' + reg.emoji + '</span></span>' +
-          '<span class="node-label"><b>' + (i + 1) + '</b>' + esc(t('r.' + i)) + '</span>' +
+          '<span class="node-label"><b>' + (i + 1) + '.</b> ' + esc(t('r.' + i)) + '</span>' +
           '</button>';
       }
       nodes.innerHTML = h;
@@ -1695,7 +1695,7 @@ a{color:inherit;text-decoration:none}
 
   function logEntryHTML(e) {
     var s = tf(e.k, e.a);
-    if (e.k === 'log.hit') {
+    if (e.k === 'lg.hit') {
       var ex = [];
       ex.push(e.a.grade === 'perfect' ? 'PERFECT' : (e.a.grade === 'good' ? 'GOOD' : 'MISS'));
       if (e.a.weak) ex.push(t('lg.weak'));
