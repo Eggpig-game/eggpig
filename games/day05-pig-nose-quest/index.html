@@ -1,0 +1,2105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#efe7ff">
+<meta name="description" content="돼지코를 되돌려라! 5친구 대소동 — 다섯 친구의 돼지코를 되돌리기 위한 5지역 스토리 어드벤처·수집 RPG. 희귀 재료 조합, 5친구 파티 스위칭, 타이밍 보스 요리 대결! KO/EN/JA 지원">
+<title>돼지코를 되돌려라! 5친구 대소동 — Pig Nose Quest! 5-Friend RPG</title>
+<link rel="icon" type="image/png" href="../../icons/icon-192.png">
+<style>
+/* ============================================================
+   돼지코를 되돌려라! 5친구 대소동
+   단일 HTML · 외부 CDN 없음 · 모바일 세로 최적화 · KO/EN/JA
+   ============================================================ */
+:root{
+  --bg:#efe7ff; --cream:#fffaf0; --cream2:#f6ecdf;
+  --ink:#3d2b52; --ink2:#6c5884; --ink3:#9a89ae;
+  --coral:#ff7a59; --coral-d:#d94f2e; --gold:#f7b731; --gold-d:#b97a00;
+  --mint:#6fd6c0; --pink:#ff9db0; --sky:#9fd0ff; --berry:#8a5cf0;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Pretendard','Hiragino Sans','Yu Gothic',system-ui,-apple-system,sans-serif;
+  overflow:hidden;overscroll-behavior:none}
+button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointer;border:0;background:none;padding:0}
+img{-webkit-user-drag:none}
+#app{position:relative;width:100%;height:100vh;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden;background:var(--bg)}
+.screen{position:absolute;inset:0;display:none}
+.screen.active{display:block}
+.hidden{display:none !important}
+a{color:inherit;text-decoration:none}
+
+/* ============================================================
+   1) 스타트 화면 (풀스크린 · 로그인 없음)
+   ============================================================ */
+#start .stage{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;isolation:isolate;
+  background:
+    radial-gradient(95% 50% at 50% 3%, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 62%),
+    radial-gradient(110% 55% at 50% 108%, rgba(255,150,190,.42) 0%, rgba(255,150,190,0) 70%),
+    linear-gradient(172deg,#f3f0ff 0%,#e8e0ff 22%,#ffd9ec 52%,#ffd3c4 78%,#ffd9a8 100%);
+  transition:transform .24s ease, opacity .24s ease}
+#start .stage.leaving{transform:scale(1.04);opacity:.2}
+#start .bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#start .bg-rays{position:absolute;left:50%;top:40%;width:190vmax;height:190vmax;margin-left:-95vmax;margin-top:-95vmax;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.6) 0deg 6deg,rgba(255,255,255,0) 6deg 18deg,rgba(255,238,200,.45) 18deg 24deg,rgba(255,238,200,0) 24deg 36deg);
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,rgba(0,0,0,.95) 0%,rgba(0,0,0,.5) 20%,rgba(0,0,0,.12) 44%,rgba(0,0,0,0) 64%);
+  mask-image:radial-gradient(circle at 50% 50%,rgba(0,0,0,.95) 0%,rgba(0,0,0,.5) 20%,rgba(0,0,0,.12) 44%,rgba(0,0,0,0) 64%);
+  opacity:.62;animation:raysSpin 80s linear infinite}
+@keyframes raysSpin{to{transform:rotate(360deg)}}
+#start .floaties{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+#start .floaty{position:absolute;left:var(--x);top:var(--y);font-size:var(--s);line-height:1;opacity:var(--o,.62);
+  filter:drop-shadow(0 3px 4px rgba(90,40,120,.22));animation:floaty var(--d,6s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes floaty{from{transform:translate3d(0,5px,0) rotate(var(--r,-6deg))}to{transform:translate3d(0,-11px,0) rotate(calc(var(--r,-6deg) * -1))}}
+#start .ui{position:relative;z-index:2;display:flex;flex-direction:column;min-height:100%;
+  padding:calc(var(--safe-t) + 10px) clamp(14px,5vw,24px) calc(var(--safe-b) + 14px)}
+#start .topbar{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:36px;gap:6px;
+  animation:fadeDown .5s cubic-bezier(.22,.9,.3,1) .04s both}
+#start .badge{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border-radius:999px;
+  background:rgba(255,252,246,.88);border:1px solid rgba(138,92,240,.35);
+  box-shadow:0 2px 8px rgba(90,40,140,.14),inset 0 1px 0 rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap}
+#start .badge .bx{color:var(--gold);font-size:10px;line-height:1;transform:translateY(-.5px)}
+#start .badge .brand{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-size:12.5px;font-weight:900;letter-spacing:.15em;color:#4a2c78;line-height:1;padding-top:1px}
+.top-right{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:5px}
+.rbtn{height:34px;min-width:34px;padding:0 8px;border-radius:999px;border:1px solid rgba(110,74,180,.35);background:rgba(255,252,246,.88);
+  box-shadow:0 2px 8px rgba(90,40,140,.14),inset 0 1px 0 rgba(255,255,255,.95);display:inline-flex;align-items:center;justify-content:center;gap:3px;
+  font-size:15px;line-height:1;color:#4a2c78;font-weight:900;transition:transform .12s ease,background .2s ease}
+.rbtn:active{transform:scale(.92)}
+.rbtn .code{font-size:11px;letter-spacing:.04em;font-weight:900}
+.rbtn.off{opacity:.58}
+.lang-pill{position:absolute;right:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px 0 8px;border-radius:999px;
+  border:1px solid rgba(110,74,180,.35);background:rgba(255,252,246,.92);box-shadow:0 2px 8px rgba(90,40,140,.14),inset 0 1px 0 rgba(255,255,255,.95);
+  font-size:15px;color:#4a2c78;font-weight:900;line-height:1;transition:transform .12s ease}
+.lang-pill:active{transform:translateY(-50%) scale(.93)}
+.top-right .lang-pill{position:static;transform:none}
+.top-right .lang-pill:active{transform:scale(.93)}
+
+#start .hero{position:relative;flex:0 0 auto;margin-top:auto;display:flex;align-items:center;justify-content:center;padding:4px 0 2px;
+  animation:heroIn .72s cubic-bezier(.2,.85,.25,1) .08s both}
+#start .hero-bob{position:relative;width:clamp(130px,min(56vw,27vh),250px);aspect-ratio:1/1;animation:heroFloat 6.2s ease-in-out infinite}
+@supports (height:100dvh){#start .hero-bob{width:clamp(130px,min(56vw,27dvh),250px)}}
+#start .hero-bob::before{content:"";position:absolute;inset:-26%;z-index:-2;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,rgba(255,246,205,.95) 0%,rgba(255,200,175,.5) 38%,rgba(200,170,255,0) 70%)}
+#start .hero-halo{position:absolute;inset:-7%;z-index:-1;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,#ffedb0 70deg,#ffb0c8 130deg,rgba(255,255,255,.15) 190deg,#c7b0ff 250deg,#fff3c8 310deg,rgba(255,255,255,0) 360deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.2px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.2px));
+  opacity:.9;filter:drop-shadow(0 0 5px rgba(255,190,140,.75));animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#start .hero-frame{position:relative;z-index:0;width:100%;height:100%;padding:clamp(6px,2.2%,10px);border-radius:clamp(24px,13%,40px);
+  background:linear-gradient(150deg,#ffffff 0%,#fffaf0 42%,#ffe9d8 100%);border:1px solid rgba(255,255,255,.98);
+  box-shadow:0 0 0 1px rgba(150,100,220,.38),0 0 0 5px rgba(255,255,255,.45),0 20px 38px -10px rgba(80,30,120,.42),0 10px 18px rgba(80,30,120,.18),inset 0 2px 4px rgba(255,255,255,.98),inset 0 -4px 10px rgba(224,146,120,.25)}
+#start .hero-img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;border-radius:clamp(18px,10%,30px);background:#fff3e2;box-shadow:inset 0 0 0 1px rgba(110,70,40,.14);pointer-events:none}
+#start .tw{position:absolute;z-index:2;line-height:1;color:#fffdf2;pointer-events:none;text-shadow:0 0 10px rgba(255,224,130,1),0 0 22px rgba(255,200,80,.75);animation:twinkle 2.6s ease-in-out var(--t,0s) infinite}
+#start .tw-1{top:-3%;left:1%;font-size:clamp(14px,4.6vw,20px)}
+#start .tw-2{bottom:4%;right:-2%;font-size:clamp(12px,3.8vw,17px);--t:-.9s}
+#start .tw-3{top:12%;right:-4%;font-size:clamp(9px,2.6vw,12px);--t:-1.7s}
+@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.78) rotate(0deg)}50%{opacity:1;transform:scale(1.12) rotate(18deg)}}
+@keyframes heroFloat{0%,100%{transform:translateY(0) rotate(-1.1deg)}50%{transform:translateY(-8px) rotate(1.1deg)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes heroIn{from{opacity:0;transform:translateY(14px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+#start .titles{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:4px;animation:riseIn .62s cubic-bezier(.2,.85,.25,1) .18s both}
+#start .logo{margin:0;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1}
+#start .logo-sub{display:inline-flex;align-items:center;gap:8px;font-size:clamp(11px,3.4vw,13.5px);font-weight:900;letter-spacing:.14em;color:#6a4598;padding-left:.14em;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+#start .logo-sub::before,#start .logo-sub::after{content:"";width:clamp(14px,4.6vw,22px);height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(214,120,200,0),#b06ae0)}
+#start .logo-sub::after{transform:scaleX(-1)}
+#start .logo-main-wrap{display:block;filter:drop-shadow(0 -1px 0 rgba(255,255,255,.55)) drop-shadow(0 2px 0 #b23b7a) drop-shadow(0 4px 0 #8e2c64) drop-shadow(0 6px 0 #74214f) drop-shadow(0 10px 12px rgba(80,20,60,.38))}
+#start .logo-main{display:inline-block;font-size:clamp(25px,7.6vw,37px);font-weight:900;letter-spacing:-.04em;line-height:1.1;padding:2px 4px 4px;white-space:nowrap;
+  background:linear-gradient(180deg,#ffe169 0%,#ffa63a 32%,#ff6b7a 64%,#c94ee0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+#start .logo-main2{display:inline-block;margin-top:1px;font-size:clamp(15px,4.8vw,21px);font-weight:900;letter-spacing:.02em;color:#5c378c;text-shadow:0 1px 0 #fff,0 2px 0 rgba(150,110,220,.35);white-space:nowrap}
+#start .tagline{margin:6px 0 0;display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;max-width:25em;font-size:clamp(11px,3.2vw,13px);font-weight:800;letter-spacing:-.01em;line-height:1.45;color:#6a4598;text-shadow:0 1px 0 rgba(255,255,255,.55);word-break:keep-all}
+#start .tagline .dot{color:#f06a9a;font-size:.82em}
+#start .howto{margin:6px 0 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;font-size:clamp(9.5px,2.6vw,11px);font-weight:800;color:#6a4598;line-height:1.3}
+#start .howto span{background:rgba(255,252,246,.8);border:1px solid rgba(138,92,240,.28);border-radius:999px;padding:3px 9px;white-space:nowrap}
+
+#start .friends{flex:0 0 auto;margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;animation:riseIn .62s cubic-bezier(.2,.85,.25,1) .22s both}
+#start .friends-title{font-size:clamp(10px,2.7vw,11.5px);font-weight:900;color:#6a4598;letter-spacing:-.01em}
+#start .friend-row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%}
+#start .fchip{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 1px;border-radius:14px;border:1.5px solid rgba(138,92,240,.24);background:rgba(255,252,246,.78);box-shadow:0 3px 8px rgba(90,40,140,.1)}
+#start .fchip .ficon{width:40px;height:40px;display:block;position:relative;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff 0%,var(--fc,#ffd9e4) 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),0 2px 5px rgba(90,40,140,.18);display:grid;place-items:center}
+#start .fchip .ficon img{width:86%;height:86%;object-fit:contain;display:block;filter:drop-shadow(0 2px 2px rgba(90,40,120,.25));pointer-events:none}
+#start .fchip .fname{font-size:clamp(9px,2.5vw,10.5px);font-weight:900;color:#4d2f74;line-height:1.15;letter-spacing:-.02em}
+#start .fchip .ftag{font-size:7.5px;font-weight:800;color:#8a63b5;line-height:1.1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#start .record-chips{margin-top:6px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:26px;padding:0 6px}
+#start .rchip{display:inline-flex;align-items:center;gap:4px;min-height:25px;padding:3px 10px;border-radius:999px;background:rgba(255,253,247,.82);border:1px solid rgba(138,92,240,.3);box-shadow:0 2px 7px rgba(90,40,140,.1),inset 0 1px 0 rgba(255,255,255,.95);font-size:clamp(9.5px,2.6vw,11px);font-weight:900;color:#5c378c;white-space:nowrap}
+#start .rchip.gold{background:linear-gradient(180deg,#fff4c2,#ffd86b);border-color:#e2a51a;color:#7a4d00}
+#start .rchip.hard{background:linear-gradient(180deg,#f2e6ff,#d9b8ff);border-color:#a678e8;color:#4d2a86}
+
+#start .actions{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:clamp(8px,1.5vh,13px);animation:riseIn .62s cubic-bezier(.2,.85,.25,1) .28s both}
+#start .cta-wrap{position:relative;width:min(100%,320px);display:flex;justify-content:center}
+#start .cta-wrap::before{content:"";position:absolute;left:8%;right:8%;top:8px;bottom:-2px;z-index:0;border-radius:999px;background:radial-gradient(closest-side,rgba(255,110,150,.72) 0%,rgba(255,110,150,0) 100%);filter:blur(14px);pointer-events:none;animation:glowPulse 2.9s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:.95;transform:scale(1.04)}}
+#start .btn-start{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:100%;height:clamp(52px,7.2vh,62px);border-radius:999px;
+  background:linear-gradient(180deg,#ffd45c 0%,#ff9a3c 28%,#ff6a56 58%,#e8487a 100%);border:2px solid rgba(255,240,210,.95);
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.62),inset 0 -5px 0 rgba(160,36,80,.34),0 6px 0 #b0305a,0 12px 20px rgba(130,30,70,.42),0 2px 4px rgba(90,20,50,.25);
+  color:#fffdf7;font-size:clamp(19px,5.4vw,22px);font-weight:900;letter-spacing:.01em;line-height:1;overflow:hidden;
+  transition:transform .12s cubic-bezier(.3,.7,.4,1),box-shadow .12s ease,filter .15s ease}
+@supports (height:100dvh){#start .btn-start{height:clamp(52px,7.2dvh,62px)}}
+#start .btn-start::before{content:"";position:absolute;top:-45%;bottom:-45%;left:0;width:34%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 100%);transform:translateX(-160%) skewX(-20deg);animation:shine 3.6s ease-in-out .9s infinite;pointer-events:none}
+@keyframes shine{0%,55%{transform:translateX(-160%) skewX(-20deg)}90%,100%{transform:translateX(430%) skewX(-20deg)}}
+#start .btn-start:active{transform:translateY(5px) scale(.992);box-shadow:inset 0 2px 1px rgba(255,255,255,.45),inset 0 -3px 0 rgba(160,36,80,.3),0 1px 0 #b0305a,0 4px 8px rgba(130,30,70,.35)}
+#start .btn-start .play{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;margin-right:.38em;padding-left:.12em;border-radius:50%;background:rgba(255,255,255,.24);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 1px 2px rgba(100,30,0,.3);font-size:.68em;line-height:1;text-shadow:0 1px 1px rgba(120,35,0,.45)}
+#start .btn-start .label{padding-bottom:1px;text-shadow:0 2px 0 rgba(140,38,20,.5),0 0 14px rgba(255,228,170,.4)}
+#start .sub-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#start .btn-soft{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;background:rgba(255,251,242,.88);border:1.5px solid rgba(138,92,240,.4);box-shadow:0 2px 0 rgba(130,90,220,.2),0 5px 10px rgba(90,40,140,.12),inset 0 1px 0 rgba(255,255,255,.95);color:#56347f;font-size:clamp(12px,3.4vw,13.5px);font-weight:800;letter-spacing:-.01em;transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
+#start .btn-soft:active{transform:translateY(1px) scale(.985)}
+#start .btn-soft.hard-on{background:linear-gradient(180deg,#ffe9a8,#ffc94d);border-color:#d99a13;color:#6b4200;box-shadow:0 2px 0 #b97a00,0 6px 12px rgba(150,100,0,.25),inset 0 1px 0 rgba(255,255,255,.9)}
+#start .btn-soft .tick{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#b97a00;color:#fff;font-size:10px;font-weight:900}
+
+/* 화면 전환 페이드 */
+.fade-overlay{position:absolute;inset:0;z-index:70;background:radial-gradient(120% 90% at 50% 30%,#fffaf6 0%,#efe4ff 55%,#ffd8e6 100%);opacity:0;pointer-events:none;transition:opacity .18s ease}
+.fade-overlay.show{opacity:1;pointer-events:auto}
+
+@media (max-height:740px){
+  #start .ui{padding-top:calc(var(--safe-t) + 7px);padding-bottom:calc(var(--safe-b) + 9px)}
+  #start .hero{padding:2px 0}
+  #start .hero-bob{width:clamp(112px,min(46vw,23vh),210px)}
+  @supports (height:100dvh){#start .hero-bob{width:clamp(112px,min(46vw,23dvh),210px)}}
+  #start .tagline{margin-top:4px}
+  #start .howto{margin-top:3px}
+  #start .friends{margin-top:5px}
+  #start .fchip .ficon{width:34px;height:34px}
+  #start .actions{gap:6px;padding-top:5px}
+  #start .btn-start{height:50px}
+  #start .btn-soft{height:36px;padding:0 13px}
+}
+@media (prefers-reduced-motion:reduce){
+  #start .bg-rays,#start .floaty,#start .hero-bob,#start .hero-halo,#start .tw,#start .cta-wrap::before{animation:none !important}
+  #start .btn-start::before{display:none}
+  #start .topbar,#start .hero,#start .titles,#start .friends,#start .actions{animation-duration:.01ms !important;animation-delay:0s !important}
+  *{transition-duration:.01ms !important}
+}
+
+/* ============================================================
+   공통 HUD 바 (맵·지역·배틀)
+   ============================================================ */
+.hudbar{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:calc(var(--safe-t) + 8px) 10px 6px}
+.ic{width:40px;height:40px;flex:none;border-radius:14px;border:1.5px solid rgba(255,255,255,.92);background:rgba(255,252,246,.9);box-shadow:0 2px 0 rgba(130,90,200,.26),0 5px 10px rgba(70,30,110,.16);display:grid;place-items:center;font-size:18px;line-height:1;color:#4d2f74;font-weight:900;transition:transform .1s ease}
+.ic:active{transform:translateY(2px) scale(.96)}
+.hud-pill{flex:1;min-width:0;text-align:center;font-size:12.5px;font-weight:900;color:#4d2f74;background:rgba(255,252,246,.78);border:1px solid rgba(138,92,240,.25);border-radius:999px;padding:7px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 6px rgba(90,40,140,.1)}
+.hud-pill small{display:block;font-size:9px;font-weight:900;letter-spacing:.1em;color:#8a63b5;margin-top:1px}
+.hudbar .rbtn{height:40px;border-radius:14px;min-width:44px;padding:0 9px;font-size:16px}
+.hudbar .rbtn .code{font-size:10.5px}
+
+/* ============================================================
+   2) 월드맵
+   ============================================================ */
+#map.active{display:flex;flex-direction:column}
+#map{background:linear-gradient(180deg,#d9ecff 0%,#e9e2ff 38%,#ffe4ef 72%,#ffe7c7 100%)}
+.map-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:2px 16px 6px}
+.map-head h2{margin:0;font-size:17px;font-weight:900;letter-spacing:-.02em;color:#4a2a70}
+.map-head span{font-size:11px;font-weight:900;color:#7c5aa8;background:rgba(255,252,246,.8);border-radius:999px;padding:3px 10px;border:1px solid rgba(138,92,240,.25)}
+.map-stage{position:relative;flex:1;min-height:0;margin:0 10px;border-radius:24px;overflow:hidden;
+  background:
+    radial-gradient(60% 28% at 80% 8%,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(70% 34% at 14% 96%,rgba(255,214,120,.75) 0%,rgba(255,214,120,0) 70%),
+    radial-gradient(55% 30% at 86% 70%,rgba(255,170,200,.55) 0%,rgba(255,170,200,0) 70%),
+    linear-gradient(180deg,#bfe3ff 0%,#d9d4ff 34%,#ffe0ee 64%,#ffe3b0 100%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.75),0 8px 24px rgba(80,40,130,.18)}
+.map-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.map-deco i{position:absolute;font-style:normal;opacity:.85;filter:drop-shadow(0 2px 3px rgba(80,40,120,.15))}
+.map-svg{position:absolute;inset:0;width:100%;height:100%}
+.map-svg path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:1 13;opacity:.9;filter:drop-shadow(0 2px 3px rgba(80,40,120,.3))}
+.map-svg path.done{stroke:#ffd24a;stroke-dasharray:none;opacity:.95}
+#mapNodes{position:absolute;inset:0}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;width:104px;background:none;border:0;padding:0}
+.node-ring{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:28px;line-height:1;
+  background:linear-gradient(160deg,#fff 0%,#ffe9f4 100%);box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--c,#ff9db0),0 7px 14px rgba(80,30,130,.28);transition:transform .14s ease}
+.node:active .node-ring{transform:scale(.93)}
+.node .node-emoji{pointer-events:none}
+.node.locked .node-ring{filter:grayscale(.85);opacity:.58}
+.node.locked .node-label{opacity:.7}
+.node.current .node-ring{animation:nodePulse 1.7s ease-in-out infinite}
+@keyframes nodePulse{0%,100%{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--c,#ff9db0),0 0 0 6px rgba(255,157,176,.5),0 7px 14px rgba(80,30,130,.28)}50%{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--c,#ff9db0),0 0 0 14px rgba(255,157,176,0),0 7px 14px rgba(80,30,130,.28)}}
+.node-flag{position:absolute;top:-5px;right:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;box-shadow:0 2px 5px rgba(0,0,0,.22);border:1.5px solid #fff}
+.node-flag.cleared{background:linear-gradient(180deg,#7ee08a,#3fae52);color:#fff}
+.node-flag.locked{background:#d9d0e6;color:#7c6a92}
+.node-flag.crown{background:linear-gradient(180deg,#ffe27a,#f0a800);color:#6b4200}
+.node-label{font-size:10px;font-weight:900;line-height:1.15;color:#42265f;background:rgba(255,252,247,.92);border-radius:10px;padding:2px 6px;text-align:center;box-shadow:0 2px 6px rgba(80,30,130,.18);max-width:100%;word-break:keep-all}
+.node-label b{color:#b0532c;margin-right:2px}
+.node .node-boss{font-size:8.5px;font-weight:900;color:#8a4ab0;background:rgba(255,255,255,.78);border-radius:999px;padding:1px 6px;white-space:nowrap}
+
+.dock{flex:0 0 auto;margin-top:8px;background:rgba(255,251,245,.94);border-radius:24px 24px 0 0;box-shadow:0 -4px 16px rgba(80,40,130,.14),inset 0 1px 0 #fff;
+  padding:8px 12px calc(var(--safe-b) + 10px);display:flex;flex-direction:column;gap:7px}
+.dock-lab{font-size:9.5px;font-weight:900;color:#8a63b5;letter-spacing:.06em;display:flex;align-items:center;justify-content:space-between}
+.party-mini{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.pmini{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 2px;border-radius:12px;background:rgba(255,255,255,.7);border:1px solid rgba(138,92,240,.18)}
+.pmini .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#fff 0%,var(--fc,#ffd9e4) 100%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 1px 3px rgba(80,40,130,.18)}
+.pmini .av img{width:88%;height:88%;object-fit:contain;display:block}
+.pmini.ko .av{filter:grayscale(.9);opacity:.5}
+.pmini .hp{width:100%;height:5px;border-radius:3px;background:#e8dff2;overflow:hidden}
+.pmini .hp i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#6fe08a,#3fbf62);transition:width .2s ease}
+.pmini .hp i.mid{background:linear-gradient(90deg,#ffd257,#ffb020)}
+.pmini .hp i.low{background:linear-gradient(90deg,#ff8a7a,#ee4a3a)}
+.bag-row{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.bag-chip{display:flex;align-items:center;justify-content:center;gap:2px;height:32px;border-radius:11px;background:rgba(255,255,255,.72);border:1px solid rgba(138,92,240,.18);font-size:16px;line-height:1}
+.bag-chip b{font-size:11px;font-weight:900;color:#56347f}
+.bag-chip.zero{opacity:.36;filter:grayscale(.6)}
+.dock-btns{display:flex;gap:7px}
+.btn-soft{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 12px;border-radius:14px;background:linear-gradient(180deg,#fffdf8,#fff1e2);border:1.5px solid rgba(138,92,240,.32);box-shadow:0 2px 0 rgba(130,90,220,.2),inset 0 1px 0 #fff;color:#4d2f74;font-size:13px;font-weight:900;position:relative;transition:transform .1s ease}
+.btn-soft:active{transform:translateY(2px) scale(.98)}
+.btn-soft.flex1{flex:1}
+.btn-soft .dot{position:absolute;top:5px;right:6px;width:9px;height:9px;border-radius:50%;background:#ff5a5a;box-shadow:0 0 0 2px #fff;animation:dotPulse 1.3s infinite}
+@keyframes dotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+
+/* ============================================================
+   3) 지역 화면
+   ============================================================ */
+#region.active{display:flex;flex-direction:column}
+#region{background:linear-gradient(180deg,#e9e2ff 0%,#ffddec 55%,#ffe9c9 100%)}
+#regionBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px calc(var(--safe-b) + 18px);display:flex;flex-direction:column;gap:10px}
+.rcard{background:rgba(255,251,245,.94);border-radius:22px;padding:13px;box-shadow:0 3px 0 rgba(140,100,200,.22),0 8px 18px rgba(80,40,130,.12);border:1px solid rgba(255,255,255,.9)}
+.rcard.ev{background:linear-gradient(180deg,#fffbf2,#fff1e4)}
+.rcard.forage{background:linear-gradient(180deg,#f6fff9,#e9fbf1)}
+.rcard.boss{background:linear-gradient(180deg,#fbf4ff,#f3e6ff)}
+.rcard.boss.lockedcard{filter:saturate(.8)}
+.rcard-head{display:flex;align-items:center;gap:10px}
+.boss-av{flex:none;width:62px;height:62px;border-radius:22px;display:grid;place-items:center;font-size:34px;background:radial-gradient(circle at 50% 30%,#fff 0%,#ffd9ef 60%,#e6c7ff 100%);box-shadow:inset 0 0 0 2.5px #fff,0 4px 10px rgba(90,40,140,.22)}
+.boss-av.pulse{animation:bossBob 2.4s ease-in-out infinite}
+@keyframes bossBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+.boss-meta{flex:1;min-width:0}
+.boss-meta h3{margin:0;font-size:16px;font-weight:900;letter-spacing:-.02em;color:#42265f;line-height:1.25}
+.boss-meta .sub{margin-top:2px;font-size:10.5px;font-weight:800;color:#7c5aa8}
+.sec-lab{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:900;color:#7a50b0;letter-spacing:.03em;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:900;border-radius:999px;padding:4px 9px;background:#fff;border:1px solid rgba(138,92,240,.22);color:#4d2f74;white-space:nowrap}
+.chip.weak{background:linear-gradient(180deg,#fff0f5,#ffd9e6);border-color:#f08ab0;color:#a02860}
+.chip.weak .fi{width:20px;height:20px;border-radius:50%;background:#fff;display:inline-grid;place-items:center;overflow:hidden}
+.chip.weak .fi img{width:100%;height:100%;object-fit:contain;display:block}
+.chip.pat{background:rgba(255,255,255,.8)}
+.chip.warn{background:#fff3d6;border-color:#f0bf4a;color:#8a5a00}
+.chip.ok{background:#e6f9ec;border-color:#7ed39a;color:#1f7a42}
+.rcard p.desc{margin:7px 0 0;font-size:11.5px;line-height:1.5;color:#6c5884;font-weight:700}
+.ev-title{margin:0;font-size:14.5px;font-weight:900;color:#42265f}
+.ev-opts{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+.opt-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:15px;border:1.5px solid rgba(138,92,240,.28);background:#fff;box-shadow:0 2px 0 rgba(140,100,200,.18);text-align:left;transition:transform .1s ease}
+.opt-btn:active{transform:translateY(2px) scale(.99)}
+.opt-btn.risk{border-color:#f3a08f;background:linear-gradient(180deg,#fff7f4,#ffe8e0)}
+.opt-btn.safe{border-color:#8fd6b0;background:linear-gradient(180deg,#f5fff9,#e3f8ec)}
+.opt-btn .ol{display:flex;flex-direction:column;gap:2px;min-width:0}
+.opt-btn .ol b{font-size:13px;font-weight:900;color:#42265f}
+.opt-btn .ol small{font-size:10.5px;font-weight:800;color:#7c5aa8}
+.opt-btn .eff{flex:none;font-size:11px;font-weight:900;color:#5c378c;text-align:right;line-height:1.35}
+.forage-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.forage-info{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:#2a7a56}
+.forage-info .emo{font-size:22px}
+.forage-info small{display:block;font-size:10px;font-weight:800;color:#5d9a80}
+.big-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;height:52px;border-radius:999px;font-size:16.5px;font-weight:900;letter-spacing:.01em;
+  background:linear-gradient(180deg,#ffd45c 0%,#ff9a3c 30%,#ff6a56 62%,#e8487a 100%);color:#fffdf7;border:2px solid rgba(255,240,210,.95);
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.6),inset 0 -4px 0 rgba(160,36,80,.32),0 5px 0 #b0305a,0 10px 16px rgba(130,30,70,.35);transition:transform .1s ease,box-shadow .1s ease}
+.big-btn:active{transform:translateY(4px);box-shadow:inset 0 2px 1px rgba(255,255,255,.45),inset 0 -3px 0 rgba(160,36,80,.3),0 1px 0 #b0305a,0 4px 8px rgba(130,30,70,.3)}
+.big-btn.green{background:linear-gradient(180deg,#c8f7a8 0%,#7ee08a 30%,#3fbf62 68%,#2a9648 100%);box-shadow:inset 0 2px 1px rgba(255,255,255,.6),inset 0 -4px 0 rgba(20,90,40,.3),0 5px 0 #1f7a3b,0 10px 16px rgba(20,80,40,.32)}
+.big-btn.mint{background:linear-gradient(180deg,#c9fff2 0%,#7fe2cd 30%,#3fbfa8 68%,#2a9987 100%);box-shadow:inset 0 2px 1px rgba(255,255,255,.6),inset 0 -4px 0 rgba(10,80,70,.28),0 5px 0 #1f7a6c,0 10px 16px rgba(10,70,60,.3)}
+.big-btn:disabled,.big-btn.off{filter:grayscale(.55) opacity(.7);box-shadow:0 3px 0 rgba(120,90,150,.3)}
+.big-btn.sm{height:44px;font-size:14px}
+.missing{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;justify-content:center}
+.missing span{font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:999px;background:#ffe9e4;color:#b03a2a;border:1px solid #f3b0a2}
+.missing span.ok{background:#e6f9ec;color:#1f7a42;border-color:#8fd6b0}
+
+/* ============================================================
+   4) 보스 배틀
+   ============================================================ */
+#battle.active{display:flex;flex-direction:column}
+#battle{background:linear-gradient(180deg,#e2dcff 0%,#ffe0ee 50%,#ffeed5 100%)}
+.boss-zone{flex:0 0 auto;padding:2px 12px 0;display:flex;flex-direction:column;gap:6px}
+.boss-top{display:flex;align-items:center;gap:10px}
+.boss-top .boss-av{width:70px;height:70px;font-size:38px;border-radius:24px}
+.boss-info{flex:1;min-width:0}
+.boss-info h3{margin:0;font-size:15px;font-weight:900;color:#42265f;line-height:1.2;letter-spacing:-.02em}
+.boss-hp{position:relative;margin-top:5px;height:20px;border-radius:999px;background:#e6dcf2;overflow:hidden;box-shadow:inset 0 1px 3px rgba(60,20,90,.2)}
+.boss-hp i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff8b6a,#ff4f7a 60%,#c93a8a);transition:width .3s ease}
+.boss-hp span{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;font-weight:900;color:#3d1a52;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.st-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.st{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:900;border-radius:999px;padding:3px 8px;background:#fff;border:1px solid rgba(138,92,240,.25);color:#5c378c;white-space:nowrap}
+.st.hot{background:#ffe1de;border-color:#f39a8a;color:#a52e1c}
+.st.gold{background:#fff0bd;border-color:#e2b227;color:#7a5200}
+.st.cool{background:#dff5ff;border-color:#82c4e8;color:#1c5c85}
+.forecast{display:flex;align-items:center;gap:8px;background:rgba(255,252,246,.92);border:1.5px solid rgba(138,92,240,.28);border-radius:16px;padding:7px 10px;box-shadow:0 2px 0 rgba(140,100,200,.16)}
+.forecast .femo{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(138,92,240,.2)}
+.forecast .ftxt{flex:1;min-width:0;line-height:1.25}
+.forecast .ftxt b{display:block;font-size:12px;font-weight:900;color:#42265f}
+.forecast .ftxt small{display:block;font-size:10px;font-weight:800;color:#7c5aa8}
+.forecast.warn{border-color:#f0a24a;background:linear-gradient(180deg,#fffaf0,#ffeccf)}
+.battle-log{flex:0 0 auto;margin:6px 12px 0;min-height:50px;max-height:72px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.battle-log div{font-size:10.5px;font-weight:800;color:#5c3f85;background:rgba(255,252,246,.72);border-radius:10px;padding:2px 8px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.battle-log div:last-child{font-size:11.5px;font-weight:900;color:#3d2b52;background:rgba(255,252,246,.95)}
+.party-row{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:7px 10px 0}
+.fcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px 4px;border-radius:14px;border:1.5px solid rgba(138,92,240,.22);background:rgba(255,252,246,.86);box-shadow:0 2px 6px rgba(80,40,130,.1);transition:transform .1s ease,border-color .15s ease,background .15s ease}
+.fcard:active{transform:scale(.96)}
+.fcard .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#fff 0%,var(--fc,#ffd9e4) 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),0 2px 4px rgba(80,40,130,.18)}
+.fcard .av img{width:88%;height:88%;object-fit:contain;display:block}
+.fcard .fn{font-size:9px;font-weight:900;color:#4d2f74;line-height:1.1;white-space:nowrap}
+.fcard .hp{width:100%;height:5px;border-radius:3px;background:#e8dff2;overflow:hidden}
+.fcard .hp i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#6fe08a,#3fbf62);transition:width .25s ease}
+.fcard .hp i.mid{background:linear-gradient(90deg,#ffd257,#ffb020)}
+.fcard .hp i.low{background:linear-gradient(90deg,#ff8a7a,#ee4a3a)}
+.fcard .cd{position:absolute;top:-5px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;display:grid;place-items:center;font-size:9px;font-weight:900;background:#6c5884;color:#fff;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.fcard .cd.ready{background:#3fbf62}
+.fcard.active{border-color:var(--fc,#ff9db0);box-shadow:0 0 0 2px var(--fc,#ff9db0),0 5px 10px rgba(80,40,130,.2);transform:translateY(-3px);background:#fff}
+.fcard.active .fn{color:#2f1650}
+.fcard.ko{filter:grayscale(.85) opacity(.62)}
+.fcard.ko .cd{background:#b34a4a}
+.action-zone{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;padding:6px 10px calc(var(--safe-b) + 10px)}
+.act-main{display:flex;gap:7px}
+.act-btn{flex:1;min-height:52px;border-radius:16px;padding:6px 8px;display:flex;align-items:center;gap:7px;text-align:left;border:1.5px solid rgba(138,92,240,.3);background:linear-gradient(180deg,#fffdf8,#fff1e6);box-shadow:0 3px 0 rgba(140,100,200,.24),0 6px 10px rgba(80,40,130,.12);transition:transform .1s ease}
+.act-btn:active{transform:translateY(2px) scale(.99)}
+.act-btn .em{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(138,92,240,.2)}
+.act-btn .tx{flex:1;min-width:0}
+.act-btn .tx b{display:block;font-size:12.5px;font-weight:900;color:#42265f;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-btn .tx small{display:block;font-size:9.5px;font-weight:800;color:#7c5aa8;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-btn.primary{background:linear-gradient(180deg,#ffe9a8 0%,#ffc24d 40%,#ff8a4a 100%);border-color:#f0a24a;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 0 #c05a12,0 8px 14px rgba(130,60,10,.28)}
+.act-btn.primary .tx b{color:#5a2a00}
+.act-btn.primary .tx small{color:#7a4a10}
+.act-btn.primary .em{background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1.5px rgba(180,100,20,.28)}
+.act-btn:disabled,.act-btn.off{filter:grayscale(.7) opacity(.6)}
+.act-btn .tag{position:absolute}
+.item-row{display:flex;gap:6px}
+.item-btn{flex:1;min-height:44px;border-radius:13px;padding:4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1.5px solid rgba(138,92,240,.28);background:rgba(255,252,246,.9);box-shadow:0 2px 0 rgba(140,100,200,.2);font-size:9.5px;font-weight:900;color:#4d2f74;line-height:1.1}
+.item-btn .ie{font-size:19px;line-height:1}
+.item-btn:active{transform:translateY(2px)}
+.item-btn:disabled,.item-btn.off{filter:grayscale(.8) opacity(.55)}
+.item-btn.sauce{background:linear-gradient(180deg,#fff0c6,#ffd978);border-color:#e2a51a;color:#6b4200}
+.hint-line{text-align:center;font-size:10px;font-weight:800;color:#7c5aa8;min-height:14px}
+
+/* 타이밍 오버레이 */
+.timing-wrap{position:absolute;left:0;right:0;bottom:0;z-index:25;padding:16px 14px calc(var(--safe-b) + 16px);
+  background:linear-gradient(180deg,rgba(40,20,70,0) 0%,rgba(40,20,70,.6) 18%,rgba(40,20,70,.86) 100%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.timing-title{font-size:16px;font-weight:900;color:#fff;letter-spacing:.02em;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.timing-bar{position:relative;width:100%;max-width:420px;height:38px;border-radius:999px;background:linear-gradient(180deg,#4b3868,#35254e);box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.28);overflow:hidden}
+.timing-bar .gold{position:absolute;top:0;bottom:0;border-radius:6px;background:linear-gradient(180deg,#fff4b0,#ffcf3a 45%,#ff9d2e);box-shadow:0 0 18px rgba(255,210,80,.9),inset 0 0 0 2px rgba(255,255,255,.7)}
+.timing-bar .gold::after{content:"";position:absolute;left:50%;top:3px;bottom:3px;width:2px;margin-left:-1px;background:rgba(255,255,255,.9);border-radius:2px}
+.timing-bar .marker{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2.5px;border-radius:4px;background:#fff;box-shadow:0 0 12px #fff,0 0 22px rgba(150,220,255,.95)}
+.tap-btn{width:min(100%,300px);height:62px;border-radius:999px;font-size:24px;font-weight:900;letter-spacing:.08em;color:#fffdf7;
+  background:linear-gradient(180deg,#ffd45c 0%,#ff9a3c 32%,#ff5a7a 72%,#d63a78 100%);border:2px solid rgba(255,240,210,.95);
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.6),inset 0 -5px 0 rgba(150,30,80,.34),0 6px 0 #a82a58,0 12px 20px rgba(20,5,30,.5);animation:tapPulse 1s ease-in-out infinite}
+.tap-btn:active{transform:translateY(4px) scale(.98)}
+@keyframes tapPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.timing-hint{font-size:11.5px;font-weight:800;color:#fff;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+
+/* 결과 오버레이 */
+.battle-over{position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(40,20,70,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:ovIn .22s ease both}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+.ov-card{width:100%;max-width:360px;background:rgba(255,251,246,.98);border-radius:26px;padding:18px 16px 16px;text-align:center;box-shadow:0 3px 0 rgba(140,100,200,.25),0 18px 40px rgba(20,5,40,.45);animation:ovPop .28s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes ovPop{from{transform:scale(.85) translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.ov-card .ov-em{font-size:46px;line-height:1}
+.ov-card h3{margin:6px 0 4px;font-size:22px;font-weight:900;color:#42265f;letter-spacing:-.02em}
+.ov-card p{margin:0;font-size:12.5px;font-weight:800;color:#6c5884;line-height:1.5}
+.ov-card .reward{margin:10px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.ov-card .reward span{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:900;color:#4d2f74;background:#fff;border:1px solid rgba(138,92,240,.25);border-radius:999px;padding:5px 10px}
+.ov-btns{margin-top:13px;display:flex;flex-direction:column;gap:7px}
+.ov-btns .row{display:flex;gap:7px}
+
+/* ============================================================
+   5) 엔딩
+   ============================================================ */
+#ending.active{display:block;overflow-y:auto;background:linear-gradient(180deg,#fff3c9 0%,#ffe0ef 42%,#e4dcff 100%)}
+.ending-scroll{min-height:100%;padding:calc(var(--safe-t) + 14px) 16px calc(var(--safe-b) + 22px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.ending-scroll .e-badge{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:rgba(255,252,246,.88);border:1px solid rgba(138,92,240,.35);font-size:12px;font-weight:900;letter-spacing:.14em;color:#4a2c78}
+.e-hero{position:relative;width:min(76vw,300px);aspect-ratio:1/1;border-radius:32px;padding:8px;background:linear-gradient(150deg,#fff,#fff3da);box-shadow:0 0 0 2px #fff,0 0 0 5px #ffd45c,0 18px 34px -10px rgba(90,40,120,.4);animation:heroIn .7s cubic-bezier(.2,.85,.25,1) both}
+.e-hero img{width:100%;height:100%;object-fit:contain;display:block;border-radius:24px;background:#fff3e2}
+.e-crown{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:40px;filter:drop-shadow(0 4px 6px rgba(120,70,0,.4));animation:heroFloat 3s ease-in-out infinite}
+.e-title{margin:4px 0 0;font-size:clamp(24px,7.4vw,32px);font-weight:900;letter-spacing:-.03em;line-height:1.15;
+  background:linear-gradient(180deg,#ffe169 0%,#ff9a3a 40%,#ff5a7a 75%,#b24ee0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 2px 0 rgba(160,50,60,.4))}
+.e-sub{margin:0;font-size:13.5px;font-weight:800;color:#5c378c;line-height:1.55;max-width:22em;word-break:keep-all}
+.e-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.e-chips span{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:900;color:#4d2f74;background:rgba(255,252,246,.9);border:1px solid rgba(138,92,240,.28);border-radius:999px;padding:5px 11px}
+.e-chips span.gold{background:linear-gradient(180deg,#fff4c2,#ffd86b);border-color:#e2a51a;color:#6b4200}
+.e-friends{display:flex;justify-content:center;gap:6px}
+.e-friends .ef{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#fff 0%,var(--fc,#ffd9e4) 100%);box-shadow:inset 0 0 0 2px #fff,0 3px 8px rgba(90,40,140,.22)}
+.e-friends .ef img{width:86%;height:86%;object-fit:contain;display:block}
+.e-btns{width:100%;max-width:340px;display:flex;flex-direction:column;gap:8px;margin-top:4px}
+
+/* ============================================================
+   6) 모달·토스트
+   ============================================================ */
+.modal{position:absolute;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(40,20,70,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:0}
+.modal-card{width:100%;max-height:88%;overflow-y:auto;overscroll-behavior:contain;background:var(--cream);border-radius:26px 26px 0 0;padding:14px 14px calc(var(--safe-b) + 16px);box-shadow:0 -8px 30px rgba(20,5,40,.4);animation:sheetUp .24s cubic-bezier(.2,.9,.3,1) both}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.modal-head h3{margin:0;font-size:17px;font-weight:900;color:#42265f}
+.modal-close{width:36px;height:36px;border-radius:50%;background:#fff;border:1.5px solid rgba(138,92,240,.3);font-size:16px;font-weight:900;color:#5c378c;display:grid;place-items:center}
+.recipe{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px;margin-bottom:8px;border:1px solid rgba(138,92,240,.18);box-shadow:0 2px 6px rgba(80,40,130,.08)}
+.recipe .rem{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:linear-gradient(160deg,#fff6e0,#ffe4c7);box-shadow:inset 0 0 0 2px #fff}
+.recipe .rmid{flex:1;min-width:0}
+.recipe .rmid b{display:block;font-size:13.5px;font-weight:900;color:#42265f;line-height:1.2}
+.recipe .rmid small{display:block;font-size:10.5px;font-weight:800;color:#7c5aa8;line-height:1.35;margin-top:1px}
+.recipe .rneed{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.recipe .rneed span{font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;background:#eef9f1;color:#1f7a42;border:1px solid #a8e0bb;white-space:nowrap}
+.recipe .rneed span.lack{background:#ffece8;color:#b03a2a;border-color:#f3b0a2}
+.craft-btn{flex:none;height:38px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:900;color:#fff;background:linear-gradient(180deg,#ffd45c,#ff8a3c 45%,#ff5a6a);border:1.5px solid #fff;box-shadow:0 3px 0 #b0305a;white-space:nowrap}
+.craft-btn:disabled{filter:grayscale(.8) opacity(.6);box-shadow:none}
+.craft-btn:active{transform:translateY(2px)}
+.album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.al-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;border-radius:16px;background:#fff;border:1px solid rgba(138,92,240,.2);box-shadow:0 2px 6px rgba(80,40,130,.08);text-align:center}
+.al-item .ae{font-size:27px;line-height:1;filter:none}
+.al-item b{font-size:10px;font-weight:900;color:#42265f;line-height:1.2}
+.al-item small{font-size:9px;font-weight:800;color:#2a9a5a}
+.al-item.miss .ae{filter:grayscale(1) opacity(.35)}
+.al-item.miss b{color:#9a89ae}
+.al-item.miss small{color:#b0a2c0}
+.album-sec{font-size:11px;font-weight:900;color:#7a50b0;margin:12px 2px 6px;letter-spacing:.03em}
+.album-rate{text-align:center;font-size:12px;font-weight:900;color:#5c378c;margin-bottom:8px}
+
+.toast{position:absolute;left:50%;top:16%;transform:translate(-50%,-8px);z-index:60;max-width:86%;padding:9px 16px;border-radius:999px;background:rgba(48,28,78,.94);color:#fffdf6;font-size:12px;font-weight:900;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;box-shadow:0 8px 20px rgba(20,5,40,.35);line-height:1.4}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#toast{position:absolute}
+
+@media (max-height:700px){
+  .boss-top .boss-av{width:58px;height:58px;font-size:32px;border-radius:20px}
+  .battle-log{min-height:40px;max-height:56px}
+  .act-btn{min-height:46px}
+  .item-btn{min-height:40px}
+  .fcard .av{width:32px;height:32px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ 1) 스타트 화면 ============ -->
+  <section id="start" class="screen active">
+    <div class="stage" id="stage">
+      <div class="bg" aria-hidden="true"><div class="bg-rays"></div></div>
+      <div class="floaties" aria-hidden="true">
+        <span class="floaty" style="--x:5%;--y:11%;--s:20px;--o:.8;--d:5.2s;--dl:-1.2s;--r:-10deg">🐽</span>
+        <span class="floaty" style="--x:87%;--y:10%;--s:19px;--o:.75;--d:6.4s;--dl:-2.6s;--r:8deg">✨</span>
+        <span class="floaty" style="--x:92%;--y:22%;--s:15px;--o:.65;--d:5.6s;--dl:-.6s;--r:10deg">⭐</span>
+        <span class="floaty" style="--x:4%;--y:25%;--s:16px;--o:.7;--d:4.6s;--dl:-.3s;--r:-8deg">🗺️</span>
+        <span class="floaty" style="--x:92%;--y:41%;--s:18px;--o:.6;--d:5.9s;--dl:-3.1s;--r:10deg">🎃</span>
+        <span class="floaty" style="--x:3%;--y:47%;--s:17px;--o:.6;--d:6.8s;--dl:-1.9s;--r:-6deg">🧁</span>
+        <span class="floaty" style="--x:92%;--y:58%;--s:14px;--o:.6;--d:5s;--dl:-2.2s;--r:12deg">✨</span>
+        <span class="floaty" style="--x:3%;--y:65%;--s:17px;--o:.55;--d:6.1s;--dl:-.8s;--r:7deg">🌶️</span>
+        <span class="floaty" style="--x:91%;--y:77%;--s:17px;--o:.5;--d:5.5s;--dl:-3.6s;--r:-9deg">🌸</span>
+      </div>
+
+      <div class="ui">
+        <header class="topbar">
+          <div class="badge">
+            <span class="bx" aria-hidden="true">✦</span>
+            <span class="brand">EGGPiG</span>
+            <span class="bx" aria-hidden="true">✦</span>
+          </div>
+          <div class="top-right">
+            <button class="lang-pill" id="startLang" type="button" data-act="lang" data-i18n-aria="lang.aria" aria-label="언어 바꾸기">
+              <span aria-hidden="true">🌐</span><b class="lang-code">KO</b>
+            </button>
+            <button class="rbtn" id="startSound" type="button" data-act="sound" data-i18n-aria="sound.on" aria-label="효과음 끄기">
+              <span class="snd-ico" aria-hidden="true">🔊</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="hero">
+          <div class="hero-bob">
+            <span class="hero-halo" aria-hidden="true"></span>
+            <div class="hero-frame">
+              <img class="hero-img" src="hero-pig-nose-quest.png" alt="돼지코가 된 에그피그와 모험 지도, 마법 물약" width="1024" height="1024" decoding="async" draggable="false">
+            </div>
+            <span class="tw tw-1" aria-hidden="true">✦</span>
+            <span class="tw tw-2" aria-hidden="true">✦</span>
+            <span class="tw tw-3" aria-hidden="true">✦</span>
+          </div>
+        </section>
+
+        <section class="titles">
+          <h1 class="logo">
+            <span class="logo-sub" data-i18n="s.kicker"></span>
+            <span class="logo-main-wrap"><span class="logo-main" data-i18n="s.title1"></span></span>
+            <span class="logo-main2" data-i18n="s.title2"></span>
+          </h1>
+          <p class="tagline"><span class="dot" aria-hidden="true">✦</span><span data-i18n="s.tagline"></span><span class="dot" aria-hidden="true">✦</span></p>
+          <p class="howto">
+            <span data-i18n="s.howto1"></span>
+            <span data-i18n="s.howto2"></span>
+            <span data-i18n="s.howto3"></span>
+          </p>
+        </section>
+
+        <section class="friends">
+          <div class="friends-title" data-i18n="s.friends"></div>
+          <div class="friend-row" id="friendRow"></div>
+        </section>
+
+        <div class="record-chips" id="recordChips"></div>
+
+        <section class="actions">
+          <div class="cta-wrap">
+            <button class="btn-start" id="startBtn" type="button" data-act="start">
+              <span class="play" aria-hidden="true">▶</span><span class="label" data-i18n="s.start"></span>
+            </button>
+          </div>
+          <div class="sub-actions">
+            <button class="btn-soft" id="hardBtn" type="button" data-act="hard" aria-pressed="false">
+              <span aria-hidden="true">👑</span><span data-i18n="s.hard"></span><span class="tick hidden" id="hardTick">✓</span>
+            </button>
+            <a class="btn-soft" href="../../games/" id="gamesLink">
+              <span aria-hidden="true">←</span><span data-i18n="s.games"></span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2) 월드맵 ============ -->
+  <section id="map" class="screen">
+    <header class="hudbar">
+      <button class="ic" type="button" data-act="home" data-i18n-aria="nav.home" aria-label="홈">⌂</button>
+      <div class="hud-pill">✦ EGGPiG ✦</div>
+      <button class="rbtn" type="button" data-act="lang" data-i18n-aria="lang.aria" aria-label="언어 바꾸기">🌐 <b class="lang-code">KO</b></button>
+      <button class="rbtn" type="button" data-act="sound" data-i18n-aria="sound.on" aria-label="효과음"><span class="snd-ico" aria-hidden="true">🔊</span></button>
+    </header>
+    <div class="map-head">
+      <h2 data-i18n="m.title"></h2>
+      <span id="mapProg"></span>
+    </div>
+    <div class="map-stage" id="mapStage">
+      <div class="map-deco" aria-hidden="true">
+        <i style="left:8%;top:6%;font-size:22px">☁️</i>
+        <i style="left:66%;top:3%;font-size:18px">☁️</i>
+        <i style="left:88%;top:14%;font-size:15px">✨</i>
+        <i style="left:6%;top:34%;font-size:15px">✨</i>
+        <i style="left:84%;top:51%;font-size:16px">🌸</i>
+        <i style="left:8%;top:68%;font-size:16px">🌾</i>
+        <i style="left:86%;top:88%;font-size:17px">🌊</i>
+      </div>
+      <svg class="map-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path id="mapPath" style="vector-effect:non-scaling-stroke" d="M22 81 C 42 86, 58 76, 74 67 C 62 61, 42 59, 28 51 C 42 45, 60 43, 73 35 C 68 27, 56 21, 42 14"></path>
+      </svg>
+      <div id="mapNodes"></div>
+    </div>
+    <div class="dock">
+      <div class="dock-lab"><span data-i18n="m.party"></span><span id="dockTurn"></span></div>
+      <div class="party-mini" id="mapParty"></div>
+      <div class="dock-lab"><span data-i18n="m.bag"></span><span id="dockBagHint"></span></div>
+      <div class="bag-row" id="mapBag"></div>
+      <div class="dock-btns">
+        <button class="btn-soft flex1" type="button" data-act="craft">🍲 <span data-i18n="m.craft"></span><span class="dot hidden" id="craftDot"></span></button>
+        <button class="btn-soft flex1" type="button" data-act="album">📖 <span data-i18n="m.album"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3) 지역 화면 ============ -->
+  <section id="region" class="screen">
+    <header class="hudbar">
+      <button class="ic" type="button" data-act="map" data-i18n-aria="nav.back" aria-label="뒤로">←</button>
+      <div class="hud-pill">✦ EGGPiG ✦</div>
+      <button class="rbtn" type="button" data-act="lang" data-i18n-aria="lang.aria" aria-label="언어 바꾸기">🌐 <b class="lang-code">KO</b></button>
+      <button class="rbtn" type="button" data-act="sound" data-i18n-aria="sound.on" aria-label="효과음"><span class="snd-ico" aria-hidden="true">🔊</span></button>
+    </header>
+    <div class="region-body" id="regionBody"></div>
+  </section>
+
+  <!-- ============ 4) 보스 배틀 ============ -->
+  <section id="battle" class="screen">
+    <header class="hudbar">
+      <button class="ic" type="button" id="fleeBtn" data-act="flee" data-i18n-aria="bt.flee" aria-label="도망">🏃</button>
+      <div class="hud-pill">✦ EGGPiG ✦</div>
+      <button class="rbtn" type="button" data-act="lang" data-i18n-aria="lang.aria" aria-label="언어 바꾸기">🌐 <b class="lang-code">KO</b></button>
+      <button class="rbtn" type="button" data-act="sound" data-i18n-aria="sound.on" aria-label="효과음"><span class="snd-ico" aria-hidden="true">🔊</span></button>
+    </header>
+    <div class="boss-zone" id="bossZone"></div>
+    <div class="battle-log" id="battleLog" aria-live="polite"></div>
+    <div class="party-row" id="battleParty"></div>
+    <div class="action-zone" id="battleActions"></div>
+    <div class="timing-wrap hidden" id="timingWrap">
+      <div class="timing-title" data-i18n="act.timing"></div>
+      <div class="timing-bar" id="timingBar"><span class="gold" id="timingGold"></span><span class="marker" id="timingMarker"></span></div>
+      <button class="tap-btn" type="button" id="tapBtn" data-act="tap">TAP!</button>
+      <div class="timing-hint" data-i18n="act.timingHint"></div>
+    </div>
+    <div class="battle-over hidden" id="battleOver"></div>
+  </section>
+
+  <!-- ============ 5) 엔딩 ============ -->
+  <section id="ending" class="screen">
+    <div class="ending-scroll" id="endingBody"></div>
+  </section>
+
+  <div class="modal hidden" id="modal"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="fade-overlay" id="fade" aria-hidden="true"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     저장 키 · 언어
+     ============================================================ */
+  var LANG_KEY = 'eggpig_day05_lang';
+  var SND_KEY = 'eggpig_day05_sound';
+  var REC_KEY = 'eggpig_day05_records_v1';
+  var LANGS = ['ko', 'en', 'ja'];
+  var LANG_CODE = { ko: 'KO', en: 'EN', ja: 'JA' };
+
+  var I18N = {
+    ko: {
+      'lang.aria': '언어 바꾸기 (KO/EN/JA)',
+      'sound.on': '효과음 끄기', 'sound.off': '효과음 켜기',
+      'nav.home': '처음으로', 'nav.back': '뒤로 가기',
+      's.kicker': '다섯 친구의 마법 대모험',
+      's.title1': '돼지코를 되돌려라!', 's.title2': '5친구 대소동',
+      's.tagline': '어느 날 다섯 친구의 코가 전부 돼지코가 됐어요! 희귀 재료를 모아 마법의 소스를 완성해 원래 코를 되찾자!',
+      's.howto1': '🗺 5지역 모험', 's.howto2': '🍲 재료 조합', 's.howto3': '👑 보스 요리 대결',
+      's.friends': '다섯 친구',
+      's.start': '게임 시작', 's.hard': '하드 모드', 's.games': '게임 모음',
+      's.recNone': '🐽 아직 모험 기록이 없어요',
+      's.recClear': '클리어', 's.recHard': '하드 클리어', 's.recCrown': '황금 왕관', 's.recAlbum': '도감 {p}%', 's.recTurns': '최단 {n}턴',
+      'f.eggpig': '에그피그', 'f.eggmung': '에그멍', 'f.eggnayng': '에그냥', 'f.eggto': '에그토', 'f.egggom': '에그곰',
+      'fr.eggpig': '폭주 화력', 'fr.eggmung': '스마트 실드', 'fr.eggnayng': '크리티컬 장난', 'fr.eggto': '정밀 계산', 'fr.egggom': '먹보 돌진',
+      'sk.eggpig': '폭주 화력', 'sk.eggpig.d': '강한 불꽃 피해 · 연속 사용 시 폭주 콤보',
+      'sk.eggmung': '스마트 실드', 'sk.eggmung.d': '다음 보스 패턴 완전 방어 + 약점 힌트',
+      'sk.eggnayng': '크리티컬 장난', 'sk.eggnayng.d': '치명타 확률 대폭 상승 + 재료 1개 훔치기',
+      'sk.eggto': '정밀 계산', 'sk.eggto.d': '다음 타이밍 배율 ×2 + 쿨타임 1턴 단축',
+      'sk.egggom': '먹보 돌진', 'sk.egggom.d': 'HP 회복 + 보스 스턴 · 실드 파괴',
+      'sk.needCd': '쿨타임 중!',
+      'act.basic': '휘두르기', 'act.basic.d': '기본 공격 · 쿨타임 없음',
+      'act.timing': '타이밍!', 'act.timingHint': '마커가 황금 존에 들어오면 TAP!',
+      'act.untarget': '먼저 살아 있는 친구를 고르세요!',
+      'item.soup': '회복 수프', 'item.soup.d': '전원 HP +40 · 기절 친구 부활',
+      'item.bubble': '방어 버블', 'item.bubble.d': '다음 보스 패턴 완전 차단',
+      'item.sauce': '복원 소스', 'item.sauce.d': '궁극기! 보스 HP 절반 타격',
+      'item.none': '없음', 'item.needOne': '아직 없어요! 조합소에서 만들어요',
+      'ing.pumpkin': '황금 단호박', 'ing.rainbow': '무지개 마법 가루', 'ing.seed': '숙성 김치 씨앗',
+      'ing.butter': '별빛 버터', 'ing.chili': '불꽃 고추', 'ing.honey': '벚꽃 꿀',
+      'rc.soup': '회복 수프', 'rc.soup.d': '전원 HP +40, 기절한 친구 부활',
+      'rc.bubble': '방어 버블', 'rc.bubble.d': '다음 보스 패턴을 완전히 막아요',
+      'rc.sauce': '궁극의 돼지코 복원 소스', 'rc.sauce.d': '최종 보스전 필수! 성문을 여는 열쇠',
+      'rc.title': '🍲 조합소', 'rc.craft': '제작', 'rc.lack': '재료 부족', 'rc.done': '제작 완료!', 'rc.need': '필요 재료', 'rc.have': '가진 수',
+      'r.0': '노란 농장 언덕', 'r.1': '달콤 베이커리 마을', 'r.2': '매콤 김치독 협곡', 'r.3': '벚꽃 해변 마켓', 'r.4': '마법의 wacky Resto 성',
+      'b.0': '허수아비 호박 골렘', 'b.1': '생크림 골렘 셰프', 'b.2': '김치독 대장', 'b.3': '벚꽃 문어 셰프', 'b.4': '거대 마법 김치독 가디언',
+      'p.flame': '불꽃 폭발', 'p.flame.d': '활성 친구에게 큰 피해',
+      'p.smoke': '매운 연기', 'p.smoke.d': '전원에게 피해',
+      'p.shield': '실드 충전', 'p.shield.d': '다음 공격 피해 -75%',
+      'p.curse': '저주 양념', 'p.curse.d': '타이밍 존 절반 · 빨라짐',
+      'm.title': '모험 지도', 'm.prog': '지역 {a}/5', 'm.locked': '잠김', 'm.cleared': '클리어', 'm.boss': '보스',
+      'm.craft': '조합소', 'm.album': '도감', 'm.bag': '가방', 'm.party': '파티', 'm.turns': '{n}턴',
+      'm.story': '🐽 다섯 친구의 코가 돼지코가 됐다! 궁극의 소스를 만들어 되돌리자!', 'm.unlockHint': '이전 지역 보스를 물리치면 열려요',
+      'rg.event': '지역 이벤트', 'rg.risk': '위험', 'rg.safe': '안전', 'rg.all': '전원',
+      'rg.forage': '희귀 재료 채집', 'rg.forageLeft': '남은 횟수 {n}', 'rg.forageBtn': '채집하기', 'rg.forageDone': '다 채집했어요',
+      'rg.fight': '요리 대결 시작!', 'rg.weak': '약점', 'rg.weakUnknown': '??? (에그멍의 스마트 실드로 알아내기)',
+      'rg.patterns': '보스 패턴', 'rg.eventDone': '이벤트 완료', 'rg.needSauce': '최종 보스는 궁극의 돼지코 복원 소스가 있어야 도전할 수 있어요!',
+      'rg.missing': '부족한 재료', 'rg.bossHp': '보스 HP', 'rg.foraged': '{i} 획득! (HP -4)', 'rg.eventHp': 'HP -{n}',
+      'ev.0.a': '절벽 황금밭 도전', 'ev.0.b': '외곽 밭 수확',
+      'ev.1.a': '불타는 오븐 도전', 'ev.1.b': '시식 코너',
+      'ev.2.a': '매운 도전', 'ev.2.b': '김치 창고',
+      'ev.3.a': '폭풍 채집', 'ev.3.b': '해변 산책',
+      'ev.4.a': '성의 함정', 'ev.4.b': '셰프의 휴식',
+      'bt.forecast': '다음 패턴', 'bt.turn': '턴 {n}', 'bt.cd': '쿨', 'bt.shield': '실드', 'bt.stun': '스턴', 'bt.curse': '저주',
+      'bt.rage': '폭주', 'bt.precision': '정밀', 'bt.crit': '치명타', 'bt.guard': '방어', 'bt.enrage': '격노', 'bt.ko': '기절',
+      'bt.victory': '승리!', 'bt.defeat': '패배...', 'bt.retry': '다시 도전', 'bt.tomap': '지도로', 'bt.toregion': '지역으로',
+      'bt.reward': '보상', 'bt.unlock': '새 지역 열림!', 'bt.clearDesc': '보스를 물리쳤어요!', 'bt.koAll': '파티가 전멸했어요...',
+      'bt.tryAgain': '다시 도전해요!', 'bt.finalWin': '최종 보스 격파!', 'bt.winNormal': '원래 코를 되찾았어요!', 'bt.winHard': '요리함 돼지!',
+      'bt.seeEnding': '엔딩 보기', 'bt.flee': '도망', 'bt.fleeToast': '도망쳤어요!', 'bt.hint': '친구를 탭해 교체 · 스킬은 쿨타임이 있어요',
+      'lg.intro': '{b} 등장!', 'lg.hit': '{f} {s} → {d}', 'lg.sauce': '🐽 궁극의 소스 → {d}', 'lg.hurt': '{f} -{d}', 'lg.ko': '{f} 기절!',
+      'lg.weak': '약점!', 'lg.crit': '치명타!', 'lg.blocked': '🛡 완전 방어!', 'lg.stunned': '💫 보스 스턴!', 'lg.shieldUp': '🛡 보스 실드!',
+      'lg.shieldBroken': '💥 실드 파괴!', 'lg.cursed': '☠ 저주 양념!', 'lg.shieldReady': '🛡 스마트 실드 준비!', 'lg.weakFound': '🔍 약점은 {f}!',
+      'lg.stole': '🪝 {i} 훔침!', 'lg.precision': '🎯 정밀 계산! 다음 타이밍 ×2', 'lg.heal': '💚 {f} +{d}', 'lg.stunReady': '💫 돌진! 보스 스턴 준비',
+      'lg.guard': '🫧 방어 버블!', 'lg.soup': '🍲 회복 수프! 전원 +{d}', 'lg.enrage': '👑 격노! 약점이 바뀌었다!', 'lg.wipe': '💀 파티 전멸...',
+      'lg.rageUp': '🔥 폭주 ×{n}',
+      'e.title': '원래 코를 되돌렸다!', 'e.sub': '다섯 친구가 궁극의 소스를 완성하고 원래 코를 되찾았어요!',
+      'e.hardTitle': '요리함 돼지!', 'e.hardSub': '하드 엔딩: 코는 그대로 돼지코! 하지만 최고의 셰프가 됐어요! 요리함 돼지! 👑',
+      'e.crown': '황금 왕관 획득!', 'e.stats': '턴 {n} · 도감 {p}%', 'e.again': '다시 하기', 'e.games': '게임 모음',
+      'e.hardBadge': '하드 클리어', 'e.clearBadge': '클리어',
+      'al.title': '📖 재료 도감', 'al.ing': '희귀 재료 6종', 'al.rec': '조합 레시피', 'al.got': '획득!', 'al.miss': '???', 'al.rate': '도감 수집률 {p}%'
+    },
+    en: {
+      'lang.aria': 'Change language (KO/EN/JA)',
+      'sound.on': 'Mute sound', 'sound.off': 'Unmute sound',
+      'nav.home': 'Home', 'nav.back': 'Back',
+      's.kicker': 'A magical adventure of five friends',
+      's.title1': 'Pig Nose Quest!', 's.title2': '5-Friend RPG',
+      's.tagline': 'One day all five friends woke up with piggy noses! Gather rare ingredients, cook the magic sauce, and get their noses back!',
+      's.howto1': '🗺 5 Regions', 's.howto2': '🍲 Craft Recipes', 's.howto3': '👑 Boss Cook Duel',
+      's.friends': 'Five Friends',
+      's.start': 'Start Game', 's.hard': 'Hard Mode', 's.games': 'Game List',
+      's.recNone': '🐽 No adventure records yet',
+      's.recClear': 'Cleared', 's.recHard': 'Hard Clear', 's.recCrown': 'Golden Crown', 's.recAlbum': 'Album {p}%', 's.recTurns': 'Best {n} turns',
+      'f.eggpig': 'Eggpig', 'f.eggmung': 'Eggmung', 'f.eggnayng': 'Eggnayng', 'f.eggto': 'Eggto', 'f.egggom': 'Egggom',
+      'fr.eggpig': 'Rage Fire', 'fr.eggmung': 'Smart Shield', 'fr.eggnayng': 'Critical Prank', 'fr.eggto': 'Precision Calc', 'fr.egggom': 'Glutton Charge',
+      'sk.eggpig': 'Rage Fire', 'sk.eggpig.d': 'Heavy fire damage · rage combo when used in a row',
+      'sk.eggmung': 'Smart Shield', 'sk.eggmung.d': 'Blocks the next boss pattern + shows weakness hint',
+      'sk.eggnayng': 'Critical Prank', 'sk.eggnayng.d': 'Huge crit chance + steals 1 ingredient',
+      'sk.eggto': 'Precision Calc', 'sk.eggto.d': 'Next timing ×2 + cuts all cooldowns by 1',
+      'sk.egggom': 'Glutton Charge', 'sk.egggom.d': 'Heals HP + stuns boss & breaks its shield',
+      'sk.needCd': 'On cooldown!',
+      'act.basic': 'Swing', 'act.basic.d': 'Basic attack · no cooldown',
+      'act.timing': 'Timing!', 'act.timingHint': 'Tap when the marker hits the golden zone!',
+      'act.untarget': 'Pick a living friend first!',
+      'item.soup': 'Healing Soup', 'item.soup.d': 'All HP +40 · revives KO',
+      'item.bubble': 'Shield Bubble', 'item.bubble.d': 'Blocks the next boss pattern',
+      'item.sauce': 'Restore Sauce', 'item.sauce.d': 'Ultimate! Hits half the boss HP',
+      'item.none': 'None', 'item.needOne': 'None yet! Craft it in the kitchen',
+      'ing.pumpkin': 'Golden Pumpkin', 'ing.rainbow': 'Rainbow Magic Powder', 'ing.seed': 'Aged Kimchi Seed',
+      'ing.butter': 'Starlight Butter', 'ing.chili': 'Flame Chili', 'ing.honey': 'Sakura Honey',
+      'rc.soup': 'Healing Soup', 'rc.soup.d': 'Heals all HP +40 and revives KO friends',
+      'rc.bubble': 'Shield Bubble', 'rc.bubble.d': 'Completely blocks the next boss pattern',
+      'rc.sauce': 'Ultimate Pig-Nose Restore Sauce', 'rc.sauce.d': 'Required for the final boss! Opens the castle gate',
+      'rc.title': '🍲 Craft Kitchen', 'rc.craft': 'Craft', 'rc.lack': 'Need more', 'rc.done': 'Crafted!', 'rc.need': 'Needed', 'rc.have': 'Have',
+      'r.0': 'Yellow Farm Hill', 'r.1': 'Sweet Bakery Town', 'r.2': 'Spicy Kimchi Canyon', 'r.3': 'Sakura Beach Market', 'r.4': 'Magic wacky Resto Castle',
+      'b.0': 'Scarecrow Pumpkin Golem', 'b.1': 'Whipped Cream Golem Chef', 'b.2': 'Kimchi-dog Captain', 'b.3': 'Sakura Octopus Chef', 'b.4': 'Giant Magic Kimchi-dog Guardian',
+      'p.flame': 'Flame Burst', 'p.flame.d': 'Big damage to the active friend',
+      'p.smoke': 'Spicy Smoke', 'p.smoke.d': 'Hits everyone',
+      'p.shield': 'Shield Charge', 'p.shield.d': 'Next hit damage −75%',
+      'p.curse': 'Curse Seasoning', 'p.curse.d': 'Timing zone halved & faster',
+      'm.title': 'Adventure Map', 'm.prog': 'Region {a}/5', 'm.locked': 'Locked', 'm.cleared': 'Cleared', 'm.boss': 'Boss',
+      'm.craft': 'Craft', 'm.album': 'Album', 'm.bag': 'Bag', 'm.party': 'Party', 'm.turns': '{n} turns',
+      'm.story': '🐽 All five friends got piggy noses! Cook the Ultimate Sauce to get them back!', 'm.unlockHint': 'Clear the previous boss to unlock',
+      'rg.event': 'Region Event', 'rg.risk': 'Risk', 'rg.safe': 'Safe', 'rg.all': 'All',
+      'rg.forage': 'Forage Rare Ingredient', 'rg.forageLeft': 'Left {n}', 'rg.forageBtn': 'Forage', 'rg.forageDone': 'All foraged',
+      'rg.fight': 'Start Cook Duel!', 'rg.weak': 'Weakness', 'rg.weakUnknown': '??? (reveal with Eggmung\'s Smart Shield)',
+      'rg.patterns': 'Boss Patterns', 'rg.eventDone': 'Event done', 'rg.needSauce': 'Bring the Ultimate Pig-Nose Sauce to face the final boss!',
+      'rg.missing': 'Missing', 'rg.bossHp': 'Boss HP', 'rg.foraged': 'Got {i}! (HP −4)', 'rg.eventHp': 'HP −{n}',
+      'ev.0.a': 'Cliff Patch Challenge', 'ev.0.b': 'Outer Field Harvest',
+      'ev.1.a': 'Blazing Oven Challenge', 'ev.1.b': 'Tasting Corner',
+      'ev.2.a': 'Spicy Challenge', 'ev.2.b': 'Kimchi Cellar',
+      'ev.3.a': 'Storm Harvest', 'ev.3.b': 'Beach Stroll',
+      'ev.4.a': 'Castle Trap', 'ev.4.b': 'Chef\'s Rest',
+      'bt.forecast': 'Next', 'bt.turn': 'Turn {n}', 'bt.cd': 'CD', 'bt.shield': 'Shield', 'bt.stun': 'Stun', 'bt.curse': 'Curse',
+      'bt.rage': 'Rage', 'bt.precision': 'Precise', 'bt.crit': 'Crit', 'bt.guard': 'Guard', 'bt.enrage': 'Enraged', 'bt.ko': 'KO',
+      'bt.victory': 'Victory!', 'bt.defeat': 'Defeat...', 'bt.retry': 'Retry', 'bt.tomap': 'To Map', 'bt.toregion': 'To Region',
+      'bt.reward': 'Reward', 'bt.unlock': 'New region unlocked!', 'bt.clearDesc': 'You beat the boss!', 'bt.koAll': 'Your party was wiped out...',
+      'bt.tryAgain': 'Try again!', 'bt.finalWin': 'Final Boss Down!', 'bt.winNormal': 'Noses restored!', 'bt.winHard': 'Cooked it, oink!',
+      'bt.seeEnding': 'See Ending', 'bt.flee': 'Flee', 'bt.fleeToast': 'Got away!', 'bt.hint': 'Tap a friend to switch · skills have cooldowns',
+      'lg.intro': '{b} appears!', 'lg.hit': '{f} {s} → {d}', 'lg.sauce': '🐽 Ultimate Sauce → {d}', 'lg.hurt': '{f} −{d}', 'lg.ko': '{f} KO!',
+      'lg.weak': 'Weak!', 'lg.crit': 'Crit!', 'lg.blocked': '🛡 Fully blocked!', 'lg.stunned': '💫 Boss stunned!', 'lg.shieldUp': '🛡 Boss shield!',
+      'lg.shieldBroken': '💥 Shield broken!', 'lg.cursed': '☠ Curse Seasoning!', 'lg.shieldReady': '🛡 Smart Shield ready!', 'lg.weakFound': '🔍 Weakness: {f}!',
+      'lg.stole': '🪝 Stole {i}!', 'lg.precision': '🎯 Precision! Next timing ×2', 'lg.heal': '💚 {f} +{d}', 'lg.stunReady': '💫 Charge! Boss stun ready',
+      'lg.guard': '🫧 Shield Bubble!', 'lg.soup': '🍲 Healing Soup! All +{d}', 'lg.enrage': '👑 Enraged! Weakness changed!', 'lg.wipe': '💀 Party wiped...',
+      'lg.rageUp': '🔥 Rage ×{n}',
+      'e.title': 'Noses Restored!', 'e.sub': 'The five friends cooked the Ultimate Sauce and got their noses back!',
+      'e.hardTitle': 'Cooked It, Oink!', 'e.hardSub': 'Hard Ending: still piggy noses — but now they are the greatest chefs! Cooked it, oink! 👑',
+      'e.crown': 'Golden Crown earned!', 'e.stats': 'Turns {n} · Album {p}%', 'e.again': 'Play Again', 'e.games': 'Game List',
+      'e.hardBadge': 'Hard Clear', 'e.clearBadge': 'Cleared',
+      'al.title': '📖 Ingredient Album', 'al.ing': '6 Rare Ingredients', 'al.rec': 'Craft Recipes', 'al.got': 'Got!', 'al.miss': '???', 'al.rate': 'Album {p}%'
+    },
+    ja: {
+      'lang.aria': '言語を切り替え (KO/EN/JA)',
+      'sound.on': '効果音オフ', 'sound.off': '効果音オン',
+      'nav.home': 'ホーム', 'nav.back': '戻る',
+      's.kicker': '5人の魔法の大冒険',
+      's.title1': 'ブタ鼻を取り戻せ！', 's.title2': '5人冒険RPG',
+      's.tagline': 'ある日、5人の鼻がみんなブタ鼻に！レア食材を集めて魔法のソースを完成させ、元の鼻を取り戻そう！',
+      's.howto1': '🗺 5エリア冒険', 's.howto2': '🍲 食材クラフト', 's.howto3': '👑 ボス料理対決',
+      's.friends': '5人の仲間',
+      's.start': 'ゲームスタート', 's.hard': 'ハードモード', 's.games': 'ゲーム一覧',
+      's.recNone': '🐽 まだ冒険記録がありません',
+      's.recClear': 'クリア', 's.recHard': 'ハードクリア', 's.recCrown': '黄金の王冠', 's.recAlbum': '図鑑 {p}%', 's.recTurns': '最短 {n}ターン',
+      'f.eggpig': 'エッグピッグ', 'f.eggmung': 'エッグモン', 'f.eggnayng': 'エッグニャン', 'f.eggto': 'エッグト', 'f.egggom': 'エッグゴム',
+      'fr.eggpig': '暴走火力', 'fr.eggmung': 'スマートシールド', 'fr.eggnayng': 'クリティカルいたずら', 'fr.eggto': '精密計算', 'fr.egggom': '食いしん坊突進',
+      'sk.eggpig': '暴走火力', 'sk.eggpig.d': '強い炎ダメージ・連続使用で暴走コンボ',
+      'sk.eggmung': 'スマートシールド', 'sk.eggmung.d': '次のボス技を完全防御＋弱点ヒント',
+      'sk.eggnayng': 'クリティカルいたずら', 'sk.eggnayng.d': '会心率大幅アップ＋食材を1つ盗む',
+      'sk.eggto': '精密計算', 'sk.eggto.d': '次のタイミング倍率×2＋全クールタイム−1',
+      'sk.egggom': '食いしん坊突進', 'sk.egggom.d': 'HP回復＋ボスをスタン・シールド破壊',
+      'sk.needCd': 'クールタイム中！',
+      'act.basic': 'ひと振り', 'act.basic.d': '基本攻撃・クールタイムなし',
+      'act.timing': 'タイミング！', 'act.timingHint': 'マーカーが金色ゾーンに入ったらTAP！',
+      'act.untarget': '先に生きている仲間を選んで！',
+      'item.soup': '回復スープ', 'item.soup.d': '全員HP+40・気絶を復活',
+      'item.bubble': '防御バブル', 'item.bubble.d': '次のボス技を完全防御',
+      'item.sauce': '復元ソース', 'item.sauce.d': '究極技！ボスHPを半分削る',
+      'item.none': 'なし', 'item.needOne': 'まだない！クラフト工房で作ろう',
+      'ing.pumpkin': '黄金カボチャ', 'ing.rainbow': '虹の魔法パウダー', 'ing.seed': '熟成キムチの種',
+      'ing.butter': '星明かりバター', 'ing.chili': '炎の唐辛子', 'ing.honey': '桜ハチミツ',
+      'rc.soup': '回復スープ', 'rc.soup.d': '全員HP+40、気絶した仲間を復活',
+      'rc.bubble': '防御バブル', 'rc.bubble.d': '次のボス技を完全に防ぐ',
+      'rc.sauce': '究極のブタ鼻復元ソース', 'rc.sauce.d': '最終ボス戦に必須！城門を開く鍵',
+      'rc.title': '🍲 クラフト工房', 'rc.craft': '作る', 'rc.lack': '素材不足', 'rc.done': '作った！', 'rc.need': '必要素材', 'rc.have': '所持数',
+      'r.0': '黄色い農場の丘', 'r.1': 'スイーツベーカリータウン', 'r.2': '激辛キムチドッグ渓谷', 'r.3': '桜浜辺マーケット', 'r.4': '魔法のwacky Resto城',
+      'b.0': 'かかしカボチャゴーレム', 'b.1': '生クリームゴーレムシェフ', 'b.2': 'キムチドッグ隊長', 'b.3': '桜タコシェフ', 'b.4': '巨大魔法キムチドッグガーディアン',
+      'p.flame': '炎の爆発', 'p.flame.d': '選択中の仲間に大ダメージ',
+      'p.smoke': '辛い煙', 'p.smoke.d': '全員にダメージ',
+      'p.shield': 'シールド充電', 'p.shield.d': '次の攻撃ダメージ−75%',
+      'p.curse': '呪いの調味料', 'p.curse.d': 'タイミングゾーン半減・高速化',
+      'm.title': '冒険マップ', 'm.prog': 'エリア {a}/5', 'm.locked': 'ロック', 'm.cleared': 'クリア', 'm.boss': 'ボス',
+      'm.craft': 'クラフト', 'm.album': '図鑑', 'm.bag': 'バッグ', 'm.party': 'パーティー', 'm.turns': '{n}ターン',
+      'm.story': '🐽 5人の鼻がブタ鼻に！究極のソースを作って元に戻そう！', 'm.unlockHint': '前のボスを倒すと開放',
+      'rg.event': 'エリアイベント', 'rg.risk': '危険', 'rg.safe': '安全', 'rg.all': '全員',
+      'rg.forage': 'レア食材を採集', 'rg.forageLeft': '残り {n}', 'rg.forageBtn': '採集する', 'rg.forageDone': '採集済み',
+      'rg.fight': '料理対決スタート！', 'rg.weak': '弱点', 'rg.weakUnknown': '???（エッグモンのスマートシールドで判明）',
+      'rg.patterns': 'ボス技', 'rg.eventDone': 'イベント完了', 'rg.needSauce': '最終ボスには究極のブタ鼻復元ソースが必要です！',
+      'rg.missing': '不足食材', 'rg.bossHp': 'ボスHP', 'rg.foraged': '{i} をゲット！(HP −4)', 'rg.eventHp': 'HP −{n}',
+      'ev.0.a': '崖の黄金畑に挑戦', 'ev.0.b': '外の畑で収穫',
+      'ev.1.a': '燃えるオーブン挑戦', 'ev.1.b': '試食コーナー',
+      'ev.2.a': '激辛チャレンジ', 'ev.2.b': 'キムチ倉庫',
+      'ev.3.a': '嵐の採集', 'ev.3.b': '浜辺の散歩',
+      'ev.4.a': '城の罠', 'ev.4.b': 'シェフの休憩',
+      'bt.forecast': '次の技', 'bt.turn': 'ターン{n}', 'bt.cd': 'CT', 'bt.shield': 'シールド', 'bt.stun': 'スタン', 'bt.curse': '呪い',
+      'bt.rage': '暴走', 'bt.precision': '精密', 'bt.crit': '会心', 'bt.guard': '防御', 'bt.enrage': '激怒', 'bt.ko': '気絶',
+      'bt.victory': '勝利！', 'bt.defeat': '敗北…', 'bt.retry': '再挑戦', 'bt.tomap': 'マップへ', 'bt.toregion': 'エリアへ',
+      'bt.reward': '報酬', 'bt.unlock': '新エリア開放！', 'bt.clearDesc': 'ボスを倒した！', 'bt.koAll': 'パーティーが全滅した…',
+      'bt.tryAgain': 'もう一度挑戦しよう！', 'bt.finalWin': '最終ボス撃破！', 'bt.winNormal': '元の鼻を取り戻した！', 'bt.winHard': '料理したブヒ！',
+      'bt.seeEnding': 'エンディングへ', 'bt.flee': '逃げる', 'bt.fleeToast': '逃げきった！', 'bt.hint': '仲間をタップで交代・スキルはCT制',
+      'lg.intro': '{b} 登場！', 'lg.hit': '{f} {s} → {d}', 'lg.sauce': '🐽 究極ソース → {d}', 'lg.hurt': '{f} −{d}', 'lg.ko': '{f} 気絶！',
+      'lg.weak': '弱点！', 'lg.crit': '会心！', 'lg.blocked': '🛡 完全防御！', 'lg.stunned': '💫 ボス気絶！', 'lg.shieldUp': '🛡 ボスシールド！',
+      'lg.shieldBroken': '💥 シールド破壊！', 'lg.cursed': '☠ 呪いの調味料！', 'lg.shieldReady': '🛡 スマートシールド準備！', 'lg.weakFound': '🔍 弱点は {f}！',
+      'lg.stole': '🪝 {i} を盗んだ！', 'lg.precision': '🎯 精密計算！次タイミング×2', 'lg.heal': '💚 {f} +{d}', 'lg.stunReady': '💫 突進！ボス気絶準備',
+      'lg.guard': '🫧 防御バブル！', 'lg.soup': '🍲 回復スープ！全員 +{d}', 'lg.enrage': '👑 激怒！弱点が変わった！', 'lg.wipe': '💀 パーティー全滅…',
+      'lg.rageUp': '🔥 暴走 ×{n}',
+      'e.title': '元の鼻を取り戻した！', 'e.sub': '5人は究極のソースを完成させ、元の鼻を取り戻した！',
+      'e.hardTitle': '料理したブヒ！', 'e.hardSub': 'ハードエンド：鼻はブタ鼻のまま！でも最高のシェフになった！料理したブヒ！👑',
+      'e.crown': '黄金の王冠を獲得！', 'e.stats': 'ターン{n}・図鑑{p}%', 'e.again': 'もう一度', 'e.games': 'ゲーム一覧',
+      'e.hardBadge': 'ハードクリア', 'e.clearBadge': 'クリア',
+      'al.title': '📖 食材図鑑', 'al.ing': 'レア食材6種', 'al.rec': 'クラフトレシピ', 'al.got': '獲得！', 'al.miss': '???', 'al.rate': '図鑑コレクション {p}%'
+    }
+  };
+
+  var lang = 'ko';
+  function t(k) {
+    var d = I18N[lang] || I18N.en;
+    if (d[k] != null) return d[k];
+    if (I18N.en[k] != null) return I18N.en[k];
+    return k;
+  }
+  function tf(k, a) {
+    var s = t(k);
+    if (!a) return s;
+    for (var key in a) { s = s.split('{' + key + '}').join(String(a[key])); }
+    return s;
+  }
+
+  /* ============================================================
+     데이터 — 친구 5인 · 재료 6종 · 레시피 3종 · 지역 5곳
+     ============================================================ */
+  var FRIENDS = [
+    { id: 'eggpig', icon: 'sprites/icon-eggpig.png', color: '#ffc2cf', emoji: '🔥', maxHp: 80 },
+    { id: 'eggmung', icon: 'sprites/icon-eggmung.png', color: '#b9f0e2', emoji: '🛡️', maxHp: 70 },
+    { id: 'eggnayng', icon: 'sprites/icon-eggnayng.png', color: '#ffe49a', emoji: '😼', maxHp: 66 },
+    { id: 'eggto', icon: 'sprites/icon-eggto.png', color: '#dccbff', emoji: '🎯', maxHp: 66 },
+    { id: 'egggom', icon: 'sprites/icon-egggom.png', color: '#bfe0ff', emoji: '💥', maxHp: 96 }
+  ];
+  var SKILLS = {
+    eggpig: { dmg: 18, cd: 2 },
+    eggmung: { dmg: 6, cd: 3 },
+    eggnayng: { dmg: 14, cd: 2 },
+    eggto: { dmg: 8, cd: 4 },
+    egggom: { dmg: 12, cd: 3 }
+  };
+  var INGREDIENTS = [
+    { id: 'pumpkin', emoji: '🎃' },
+    { id: 'rainbow', emoji: '🌈' },
+    { id: 'seed', emoji: '🥬' },
+    { id: 'butter', emoji: '🧈' },
+    { id: 'chili', emoji: '🌶️' },
+    { id: 'honey', emoji: '🌸' }
+  ];
+  var RECIPES = [
+    { id: 'soup', emoji: '🍲', out: 'soup', need: { pumpkin: 1, honey: 1 } },
+    { id: 'bubble', emoji: '🫧', out: 'bubble', need: { butter: 1, rainbow: 1 } },
+    { id: 'sauce', emoji: '🐽', out: 'sauce', need: { pumpkin: 1, rainbow: 1, seed: 1, butter: 1, chili: 1, honey: 1 } }
+  ];
+  var ITEM_EMOJI = { soup: '🍲', bubble: '🫧', sauce: '🐽' };
+  var PEMO = { flame: '🔥', smoke: '🌫️', shield: '🛡️', curse: '☠️' };
+  var REGIONS = [
+    { id: 'farm', emoji: '🌾', bossEmoji: '🎃', bossHp: 95, weak: 'eggpig', patterns: ['flame', 'shield', 'smoke', 'flame'], pool: ['pumpkin'], forage: 4, pos: [22, 81],
+      event: { risk: { hp: 12, items: { pumpkin: 2 } }, safe: { heal: 8, items: { pumpkin: 1 } } } },
+    { id: 'bakery', emoji: '🧁', bossEmoji: '🧁', bossHp: 135, weak: 'eggnayng', patterns: ['smoke', 'shield', 'flame', 'curse', 'flame'], pool: ['rainbow', 'butter'], forage: 6, pos: [74, 67],
+      event: { risk: { hp: 14, items: { butter: 2, rainbow: 1 } }, safe: { heal: 8, items: { rainbow: 1 } } } },
+    { id: 'canyon', emoji: '🌶️', bossEmoji: '🥬', bossHp: 175, weak: 'eggmung', patterns: ['flame', 'smoke', 'curse', 'shield', 'smoke'], pool: ['seed', 'chili'], forage: 6, pos: [28, 51],
+      event: { risk: { hp: 14, items: { chili: 2, seed: 1 } }, safe: { heal: 8, items: { seed: 1 } } } },
+    { id: 'market', emoji: '🌸', bossEmoji: '🐙', bossHp: 220, weak: 'eggto', patterns: ['curse', 'flame', 'shield', 'smoke', 'flame'], pool: ['honey'], forage: 4, pos: [73, 35],
+      event: { risk: { hp: 16, items: { honey: 2 } }, safe: { heal: 10, items: { honey: 1 } } } },
+    { id: 'castle', emoji: '🏰', bossEmoji: '🐉', bossHp: 320, weak: 'egggom', patterns: ['flame', 'shield', 'curse', 'smoke', 'flame', 'curse'], pool: [], forage: 0, pos: [42, 14],
+      event: { risk: { hp: 12, items: { rainbow: 1, butter: 1 } }, safe: { healAll: 15, items: {} } } }
+  ];
+  var BOSS_REWARD = [
+    { items: { soup: 1 }, ing: { pumpkin: 1 } },
+    { items: { soup: 1 }, ing: { rainbow: 1, butter: 1 } },
+    { items: { soup: 1 }, ing: { seed: 1, chili: 1 } },
+    { items: { soup: 1 }, ing: { honey: 1 } },
+    { items: {}, ing: {} }
+  ];
+
+  function friendById(id) { for (var i = 0; i < FRIENDS.length; i++) if (FRIENDS[i].id === id) return FRIENDS[i]; return null; }
+  function friendIdx(id) { for (var i = 0; i < FRIENDS.length; i++) if (FRIENDS[i].id === id) return i; return -1; }
+  function fname(id) { return t('f.' + id); }
+  function ingEmoji(id) { for (var i = 0; i < INGREDIENTS.length; i++) if (INGREDIENTS[i].id === id) return INGREDIENTS[i].emoji; return '❔'; }
+  function ingName(id) { return t('ing.' + id); }
+
+  /* ============================================================
+     저장 (localStorage) — 기록 · 도감 · 언어 · 효과음
+     ============================================================ */
+  function loadRecords() {
+    try {
+      var r = JSON.parse(localStorage.getItem(REC_KEY) || '{}') || {};
+      var bt = r.bestTurns || {};
+      return {
+        normalCleared: !!r.normalCleared,
+        hardCleared: !!r.hardCleared,
+        crown: !!r.crown,
+        bestTurns: { normal: Math.max(0, +bt.normal || 0), hard: Math.max(0, +bt.hard || 0) },
+        collection: (r.collection && typeof r.collection === 'object') ? r.collection : {},
+        recipes: (r.recipes && typeof r.recipes === 'object') ? r.recipes : {}
+      };
+    } catch (e) {
+      return { normalCleared: false, hardCleared: false, crown: false, bestTurns: { normal: 0, hard: 0 }, collection: {}, recipes: {} };
+    }
+  }
+  function saveRecords() { try { localStorage.setItem(REC_KEY, JSON.stringify(records)); } catch (e) {} }
+
+  var records = loadRecords();
+  var sndOn = true;
+  try { sndOn = localStorage.getItem(SND_KEY) !== '0'; } catch (e) {}
+  function saveSound() { try { localStorage.setItem(SND_KEY, sndOn ? '1' : '0'); } catch (e) {} }
+
+  /* ============================================================
+     효과음 (Web Audio API)
+     ============================================================ */
+  var AC = null;
+  function audioCtx() {
+    if (!sndOn) return null;
+    try {
+      var C = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
+      if (!C) return null;
+      if (!AC) AC = new C();
+      if (AC.state === 'suspended' && AC.resume) { try { AC.resume(); } catch (e2) {} }
+      return AC;
+    } catch (e) { return null; }
+  }
+  function tone(freq, dur, type, vol, when, slide) {
+    var a = audioCtx(); if (!a) return;
+    try {
+      var t0 = a.currentTime + (when || 0);
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(a.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  }
+  function sfx(name) {
+    if (!sndOn) return;
+    if (name === 'click') tone(620, 0.06, 'triangle', 0.06);
+    else if (name === 'tap') tone(520, 0.05, 'triangle', 0.05);
+    else if (name === 'perfect') { tone(880, 0.09, 'triangle', 0.09); tone(1320, 0.12, 'triangle', 0.08, 0.06); }
+    else if (name === 'good') tone(660, 0.08, 'triangle', 0.07);
+    else if (name === 'miss') tone(180, 0.14, 'sawtooth', 0.05, 0, 90);
+    else if (name === 'hit') { tone(320, 0.08, 'square', 0.05); tone(520, 0.1, 'triangle', 0.05, 0.03); }
+    else if (name === 'crit') { tone(1050, 0.08, 'square', 0.07); tone(1500, 0.14, 'triangle', 0.07, 0.05); }
+    else if (name === 'heal') { tone(520, 0.1, 'sine', 0.08); tone(780, 0.14, 'sine', 0.08, 0.08); }
+    else if (name === 'shield') tone(420, 0.14, 'sine', 0.07);
+    else if (name === 'steal') { tone(760, 0.07, 'triangle', 0.07); tone(1020, 0.1, 'triangle', 0.06, 0.05); }
+    else if (name === 'craft') { tone(660, 0.08, 'triangle', 0.07); tone(880, 0.08, 'triangle', 0.07, 0.07); tone(1100, 0.14, 'triangle', 0.07, 0.14); }
+    else if (name === 'win') { var w = [523, 659, 784, 1047]; for (var i = 0; i < w.length; i++) tone(w[i], 0.16, 'triangle', 0.08, i * 0.11); }
+    else if (name === 'lose') { var l = [392, 330, 262, 196]; for (var j = 0; j < l.length; j++) tone(l[j], 0.2, 'sawtooth', 0.05, j * 0.14); }
+    else if (name === 'boss') tone(140, 0.3, 'sawtooth', 0.06, 0, 90);
+  }
+
+  /* ============================================================
+     런 상태 · 핵심 로직 (DOM 없이 동작)
+     ============================================================ */
+  var S = null;          // 현재 모험 상태
+  var hardChoice = false;
+  var modalState = null;
+
+  function makeParty() {
+    var arr = [];
+    for (var i = 0; i < FRIENDS.length; i++) {
+      var f = FRIENDS[i];
+      arr.push({ id: f.id, hp: f.maxHp, maxHp: f.maxHp, cd: 0 });
+    }
+    return arr;
+  }
+  function newRun(hard) {
+    S = {
+      hard: !!hard,
+      screen: 'map',
+      region: 0,
+      unlocked: 1,
+      cleared: [false, false, false, false, false],
+      knownWeak: [false, false, false, false, false],
+      forageLeft: [REGIONS[0].forage, REGIONS[1].forage, REGIONS[2].forage, REGIONS[3].forage, REGIONS[4].forage],
+      forageTick: [0, 0, 0, 0, 0],
+      eventsDone: [false, false, false, false, false],
+      bag: { pumpkin: 0, rainbow: 0, seed: 0, butter: 0, chili: 0, honey: 0 },
+      items: { soup: 0, bubble: 0, sauce: 0 },
+      party: makeParty(),
+      active: 0,
+      turns: 0,
+      battle: null,
+      ending: null,
+      rnd: Math.random
+    };
+    return S;
+  }
+  function bagAdd(id, n) {
+    S.bag[id] = (S.bag[id] || 0) + n;
+    if (records.collection[id] !== true) { records.collection[id] = true; saveRecords(); }
+  }
+  function albumPct() {
+    var got = 0;
+    for (var i = 0; i < INGREDIENTS.length; i++) if (records.collection[INGREDIENTS[i].id]) got++;
+    for (var j = 0; j < RECIPES.length; j++) if (records.recipes[RECIPES[j].id]) got++;
+    return Math.round(got / 9 * 100);
+  }
+  function canCraft(i) {
+    if (!S) return false;
+    var rc = RECIPES[i]; if (!rc) return false;
+    for (var k in rc.need) { if ((S.bag[k] || 0) < rc.need[k]) return false; }
+    return true;
+  }
+  function craft(i) {
+    if (!canCraft(i)) return false;
+    var rc = RECIPES[i];
+    for (var k in rc.need) { S.bag[k] -= rc.need[k]; }
+    S.items[rc.out] = (S.items[rc.out] || 0) + 1;
+    if (records.recipes[rc.id] !== true) { records.recipes[rc.id] = true; saveRecords(); }
+    sfx('craft');
+    return true;
+  }
+  function openRegion(r) {
+    r = +r;
+    if (!S || r < 0 || r >= S.unlocked) return false;
+    S.region = r; S.screen = 'region';
+    return true;
+  }
+  function doEvent(r, risky) {
+    r = +r;
+    if (!S || r < 0 || r >= S.unlocked || S.eventsDone[r]) return false;
+    var ch = risky ? REGIONS[r].event.risk : REGIONS[r].event.safe;
+    if (ch.hp) {
+      var f = S.party[S.active];
+      if (f && f.hp > 0) f.hp = Math.max(1, f.hp - ch.hp);
+    }
+    if (ch.healAll) {
+      for (var i = 0; i < S.party.length; i++) {
+        var p = S.party[i];
+        if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + ch.healAll);
+      }
+    } else if (ch.heal) {
+      var fa = S.party[S.active];
+      if (fa && fa.hp > 0) fa.hp = Math.min(fa.maxHp, fa.hp + ch.heal);
+    }
+    if (ch.items) { for (var k in ch.items) bagAdd(k, ch.items[k]); }
+    S.eventsDone[r] = true;
+    return true;
+  }
+  function doForage(r) {
+    r = +r;
+    if (!S || r < 0 || r >= S.unlocked) return null;
+    if (S.forageLeft[r] <= 0) return null;
+    var pool = REGIONS[r].pool;
+    if (!pool.length) return null;
+    var best = null, bestC = 1e9;
+    for (var k = 0; k < pool.length; k++) {
+      var id = pool[(S.forageTick[r] + k) % pool.length];
+      var c = S.bag[id] || 0;
+      if (c < bestC) { bestC = c; best = id; }
+    }
+    S.forageTick[r]++;
+    S.forageLeft[r]--;
+    bagAdd(best, 1);
+    for (var i = 0; i < S.party.length; i++) {
+      var src = S.party[(S.active + i) % S.party.length];
+      if (src.hp > 1) { src.hp = Math.max(1, src.hp - 4); break; }
+    }
+    return best;
+  }
+  function bossWeakOf(B) {
+    if (!B) return null;
+    var r = B.region;
+    if (r === 4 && B.boss.hp <= B.boss.maxHp * 0.5) return 'eggpig';
+    return REGIONS[r].weak;
+  }
+  function bossEnraged() {
+    var B = S && S.battle;
+    return !!(B && B.region === 4 && B.boss.hp <= B.boss.maxHp * 0.5);
+  }
+  function zoneWidth() {
+    var w = (S && S.hard) ? 0.11 : 0.16;
+    if (S && S.battle && S.battle.curse > 0) w *= 0.6;
+    return Math.max(0.06, w);
+  }
+  function timingResult(pos, zw) {
+    var d = Math.abs(pos - 0.5);
+    if (d <= zw / 2) return { grade: 'perfect', mult: 1.5 };
+    if (d <= zw) return { grade: 'good', mult: 1.15 };
+    return { grade: 'miss', mult: 0.6 };
+  }
+  function bLog(k, a) {
+    if (!S || !S.battle) return;
+    S.battle.log.push({ k: k, a: a || {} });
+    if (S.battle.log.length > 30) S.battle.log.shift();
+  }
+  function buildBattle(r) {
+    var reg = REGIONS[r];
+    var maxHp = Math.round(reg.bossHp * (S.hard ? 1.6 : 1));
+    S.region = r;
+    S.battle = {
+      region: r, boss: { maxHp: maxHp, hp: maxHp, pi: 0, shield: 0 },
+      phase: 'choose', pending: null,
+      shield: 0, stun: 0, curse: 0, precision: 0, critBuff: 0, rage: 0,
+      usedIdx: -1, stolen: false, enraged: false, outcome: null, turn: 1, log: [], reward: [], unlockedNew: false
+    };
+    bLog('log.intro', { b: t('b.' + r) });
+    S.screen = 'battle';
+    sfx('boss');
+    return S.battle;
+  }
+  function startBattle(r) {
+    r = +r;
+    if (!S || r < 0 || r >= S.unlocked) return false;
+    if (r === 4 && (S.items.sauce || 0) <= 0) return false;
+    if (S.party[S.active].hp <= 0) {
+      var a = firstAlive();
+      if (a < 0) return false;
+      S.active = a;
+    }
+    buildBattle(r);
+    return true;
+  }
+  function firstAlive() {
+    for (var i = 0; i < S.party.length; i++) if (S.party[i].hp > 0) return i;
+    return -1;
+  }
+  function switchFriend(i) {
+    i = +i;
+    if (!S || !S.battle || S.battle.phase !== 'choose' || S.battle.outcome) return false;
+    var p = S.party[i];
+    if (!p || p.hp <= 0 || i === S.active) return false;
+    S.active = i;
+    return true;
+  }
+  function useSkill() {
+    var B = S && S.battle;
+    if (!B || B.phase !== 'choose' || B.outcome) return false;
+    var p = S.party[S.active];
+    if (!p || p.hp <= 0) return false;
+    if (p.cd > 0) { toast(t('sk.needCd')); return false; }
+    B.pending = { kind: 'skill', friend: S.active };
+    beginTiming();
+    return true;
+  }
+  function useBasic() {
+    var B = S && S.battle;
+    if (!B || B.phase !== 'choose' || B.outcome) return false;
+    var p = S.party[S.active];
+    if (!p || p.hp <= 0) return false;
+    B.pending = { kind: 'basic', friend: S.active };
+    beginTiming();
+    return true;
+  }
+  function useItem(key) {
+    var B = S && S.battle;
+    if (!B || B.phase !== 'choose' || B.outcome) return false;
+    if ((S.items[key] || 0) <= 0) { toast(t('item.needOne')); return false; }
+    if (key === 'sauce') {
+      B.pending = { kind: 'sauce', friend: S.active };
+      beginTiming();
+      return true;
+    }
+    if (key === 'soup') {
+      S.items.soup--;
+      var healed = 0;
+      for (var i = 0; i < S.party.length; i++) {
+        var p = S.party[i];
+        if (p.hp <= 0) { p.hp = Math.max(1, Math.round(p.maxHp * 0.35)); healed = 40; }
+        else { var before = p.hp; p.hp = Math.min(p.maxHp, p.hp + 40); if (p.hp - before > healed) healed = p.hp - before; }
+      }
+      bLog('log.soup', { d: 40 });
+      sfx('heal');
+      afterPlayerAction(-1);
+      return true;
+    }
+    if (key === 'bubble') {
+      S.items.bubble--;
+      B.shield = 1;
+      bLog('log.guard', {});
+      sfx('shield');
+      afterPlayerAction(-1);
+      return true;
+    }
+    return false;
+  }
+  function hurtFriend(i, d) {
+    var B = S.battle, p = S.party[i];
+    if (!p || p.hp <= 0) return;
+    p.hp = Math.max(0, p.hp - d);
+    bLog('log.hurt', { f: fname(p.id), d: d });
+    if (p.hp <= 0) {
+      bLog('log.ko', { f: fname(p.id) });
+      if (i === S.active) ensureActive();
+    }
+  }
+  function ensureActive() {
+    if (S.party[S.active].hp > 0) return;
+    var a = firstAlive();
+    if (a >= 0) S.active = a;
+  }
+  function checkWipe() {
+    var B = S.battle;
+    for (var i = 0; i < S.party.length; i++) if (S.party[i].hp > 0) return false;
+    B.outcome = 'lose'; B.phase = 'over';
+    bLog('log.wipe', {});
+    sfx('lose');
+    return true;
+  }
+  function applyPattern(pat) {
+    var B = S.battle;
+    var hardMul = S.hard ? 1.5 : 1;
+    var enr = bossEnraged() ? 1.25 : 1;
+    if (pat === 'flame') {
+      var f = S.party[S.active];
+      var weak = (f.id === bossWeakOf(B));
+      var d = Math.round(22 * hardMul * enr * (weak ? 0.7 : (S.hard ? 1.5 : 1)));
+      hurtFriend(S.active, d);
+    } else if (pat === 'smoke') {
+      var d2 = Math.round(11 * hardMul * enr);
+      for (var i = 0; i < S.party.length; i++) if (S.party[i].hp > 0) hurtFriend(i, d2);
+      ensureActive();
+    } else if (pat === 'shield') {
+      B.boss.shield = 1;
+      bLog('log.shieldUp', {});
+      sfx('shield');
+    } else if (pat === 'curse') {
+      B.curse = 2;
+      bLog('log.cursed', {});
+    }
+    checkWipe();
+  }
+  function bossTurn() {
+    var B = S.battle, reg = REGIONS[B.region];
+    B.phase = 'resolve';
+    if (B.stun > 0) {
+      B.stun--;
+      bLog('log.stunned', {});
+      B.boss.pi = (B.boss.pi + 1) % reg.patterns.length;
+      return;
+    }
+    var pat = reg.patterns[B.boss.pi];
+    B.boss.pi = (B.boss.pi + 1) % reg.patterns.length;
+    if (B.shield > 0) {
+      B.shield = 0;
+      bLog('log.blocked', {});
+      sfx('shield');
+      return;
+    }
+    applyPattern(pat);
+  }
+  function afterPlayerAction(usedIdx) {
+    var B = S.battle;
+    if (!B) return;
+    B.usedIdx = usedIdx;
+    S.turns++;
+    if (B.boss.hp <= 0) { victory(); return; }
+    if (B.region === 4 && !B.enraged && bossEnraged()) {
+      B.enraged = true;
+      bLog('log.enrage', {});
+    }
+    bossTurn();
+    if (B.outcome) return;
+    for (var i = 0; i < S.party.length; i++) {
+      if (S.party[i].cd > 0 && i !== B.usedIdx) S.party[i].cd--;
+    }
+    B.usedIdx = -1;
+    B.turn++;
+    B.phase = 'choose';
+  }
+  function resolveTiming(pos) {
+    var B = S && S.battle;
+    if (!B || B.phase !== 'timing' || !B.pending) return null;
+    stopTimingUI();
+    var pend = B.pending; B.pending = null; B.phase = 'resolve';
+    var zw = zoneWidth();
+    var tr = timingResult(pos, zw);
+    var mult = tr.mult;
+    var res = { kind: pend.kind, grade: tr.grade, mult: tr.mult, dmg: 0, crit: false, weak: false, precise: false };
+    if (B.precision > 0) { mult *= 2; B.precision = 0; res.precise = true; }
+    if (pend.kind === 'sauce') {
+      var dmgS = Math.max(1, Math.round(B.boss.maxHp * 0.45 * mult));
+      B.boss.hp = Math.max(0, B.boss.hp - dmgS);
+      B.boss.shield = 0;
+      S.items.sauce = Math.max(0, (S.items.sauce || 0) - 1);
+      res.dmg = dmgS;
+      bLog('log.sauce', { d: dmgS });
+      if (B.critBuff > 0) B.critBuff--;
+      if (B.curse > 0) B.curse--;
+      sfx(tr.grade === 'miss' ? 'miss' : 'crit');
+      afterPlayerAction(-1);
+      return res;
+    }
+    var f = S.party[S.active], fid = f.id;
+    var base = pend.kind === 'basic' ? 8 : SKILLS[fid].dmg;
+    var weak = (fid === bossWeakOf(B));
+    res.weak = weak;
+    if (weak) mult *= 1.5;
+    var critActive = B.critBuff > 0 || (pend.kind === 'skill' && fid === 'eggnayng');
+    var crit = critActive && (S.rnd() < 0.75);
+    res.crit = crit;
+    if (crit) mult *= 2;
+    if (fid === 'eggpig' && pend.kind === 'skill' && B.rage > 0) mult *= (1 + 0.25 * B.rage);
+    var broke = false;
+    if (pend.kind === 'skill' && fid === 'egggom' && B.boss.shield > 0) { B.boss.shield = 0; broke = true; }
+    var shieldMul = B.boss.shield ? 0.25 : 1;
+    var dmg = Math.max(1, Math.round(base * mult * shieldMul));
+    if (B.boss.shield) B.boss.shield = 0;
+    B.boss.hp = Math.max(0, B.boss.hp - dmg);
+    res.dmg = dmg;
+    bLog('log.hit', { f: fname(fid), s: (pend.kind === 'basic' ? t('act.basic') : t('sk.' + fid)), d: dmg, grade: tr.grade, weak: weak, crit: crit });
+    if (broke) bLog('log.shieldBroken', {});
+    if (tr.grade === 'perfect') sfx('perfect');
+    else if (tr.grade === 'good') sfx('good');
+    else sfx('miss');
+    if (crit) sfx('crit');
+    if (pend.kind === 'skill') {
+      if (fid === 'eggpig') {
+        B.rage = Math.min(4, B.rage + 1);
+        bLog('log.rageUp', { n: B.rage });
+      } else if (B.rage > 0) {
+        B.rage = 0;
+      }
+      var cdReduce = false;
+      if (fid === 'eggmung') {
+        B.shield = 1;
+        S.knownWeak[B.region] = true;
+        bLog('log.shieldReady', {});
+        bLog('log.weakFound', { f: fname(bossWeakOf(B)) });
+        sfx('shield');
+      } else if (fid === 'eggnayng') {
+        B.critBuff = 3;
+        if (!B.stolen && REGIONS[B.region].pool.length) {
+          var it = REGIONS[B.region].pool[0];
+          bagAdd(it, 1);
+          B.stolen = true;
+          bLog('log.stole', { i: ingName(it) });
+          sfx('steal');
+        }
+      } else if (fid === 'eggto') {
+        B.precision = 1;
+        cdReduce = true;
+        bLog('log.precision', {});
+      } else if (fid === 'egggom') {
+        var heal = Math.round(f.maxHp * 0.25);
+        var before = f.hp;
+        f.hp = Math.min(f.maxHp, f.hp + heal);
+        bLog('log.heal', { f: fname(fid), d: f.hp - before });
+        B.stun = 1;
+        bLog('log.stunReady', {});
+        sfx('heal');
+      }
+      S.party[S.active].cd = SKILLS[fid].cd;
+      if (cdReduce) {
+        for (var q = 0; q < S.party.length; q++) if (S.party[q].cd > 0) S.party[q].cd--;
+      }
+    }
+    if (B.critBuff > 0) B.critBuff--;
+    if (B.curse > 0) B.curse--;
+    afterPlayerAction(pend.kind === 'skill' ? S.active : -1);
+    return res;
+  }
+  function victory() {
+    var B = S.battle, r = B.region;
+    var first = !S.cleared[r];
+    B.outcome = 'win'; B.phase = 'over';
+    B.reward = []; B.unlockedNew = false;
+    if (first) {
+      S.cleared[r] = true;
+      if (S.unlocked < Math.min(5, r + 2)) {
+        S.unlocked = Math.min(5, r + 2);
+        B.unlockedNew = (r < 4);
+      }
+      var rw = BOSS_REWARD[r];
+      for (var k in rw.ing) { bagAdd(k, rw.ing[k]); B.reward.push(ingEmoji(k) + '×' + rw.ing[k]); }
+      for (var it in rw.items) { S.items[it] = (S.items[it] || 0) + rw.items[it]; B.reward.push(ITEM_EMOJI[it] + '×' + rw.items[it]); }
+    }
+    for (var i = 0; i < S.party.length; i++) {
+      var p = S.party[i];
+      if (p.hp <= 0) p.hp = Math.max(1, Math.round(p.maxHp * 0.25));
+      else p.hp = Math.min(p.maxHp, p.hp + 12);
+      p.cd = 0;
+    }
+    S.active = firstAlive() >= 0 ? S.active : 0;
+    if (S.party[S.active].hp <= 0) S.active = Math.max(0, firstAlive());
+    sfx('win');
+    if (r === 4) {
+      if (S.hard) { records.hardCleared = true; records.crown = true; }
+      else { records.normalCleared = true; }
+      var key = S.hard ? 'hard' : 'normal';
+      if (!records.bestTurns[key] || S.turns < records.bestTurns[key]) records.bestTurns[key] = S.turns;
+      S.items.sauce = 0;
+      S.ending = { turns: S.turns, hard: S.hard };
+      S.screen = 'ending';
+    }
+    saveRecords();
+  }
+  function retry() {
+    if (!S || !S.battle) return false;
+    var r = S.battle.region;
+    for (var i = 0; i < S.party.length; i++) { S.party[i].hp = S.party[i].maxHp; S.party[i].cd = 0; }
+    S.active = 0;
+    buildBattle(r);
+    return true;
+  }
+  function leaveBattleToMap() {
+    if (!S) return;
+    if (S.battle && S.battle.outcome === 'lose') {
+      for (var i = 0; i < S.party.length; i++) {
+        if (S.party[i].hp <= 0) S.party[i].hp = Math.max(1, Math.round(S.party[i].maxHp * 0.25));
+      }
+    }
+    stopTimingUI();
+    S.battle = null;
+    S.screen = 'map';
+    if (S.party[S.active].hp <= 0) S.active = Math.max(0, firstAlive());
+  }
+  function flee() {
+    if (!S || !S.battle) return;
+    if (S.battle.outcome === 'win') return;
+    leaveBattleToMap();
+    toast(t('bt.fleeToast'));
+  }
+
+  /* ============================================================
+     DOM 렌더링
+     ============================================================ */
+  function $(id) { return (typeof document !== 'undefined' && document.getElementById) ? document.getElementById(id) : null; }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  var toastTimer = 0;
+  function toast(msg) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (typeof setTimeout === 'function') {
+      if (toastTimer && typeof clearTimeout === 'function') clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2000);
+    }
+  }
+  function hpCls(pct) { return pct <= 25 ? 'low' : (pct <= 55 ? 'mid' : ''); }
+
+  function applyLang() {
+    try { if (typeof document !== 'undefined') document.documentElement.lang = lang; } catch (e) {}
+    if (typeof document !== 'undefined' && document.querySelectorAll) {
+      var nodes = document.querySelectorAll('[data-i18n]');
+      for (var i = 0; i < nodes.length; i++) {
+        var k = nodes[i].getAttribute('data-i18n');
+        nodes[i].textContent = t(k);
+      }
+      var ars = document.querySelectorAll('[data-i18n-aria]');
+      for (var j = 0; j < ars.length; j++) {
+        ars[j].setAttribute('aria-label', t(ars[j].getAttribute('data-i18n-aria')));
+      }
+    }
+    if (typeof document !== 'undefined' && document.querySelectorAll) {
+      var codes = document.querySelectorAll('.lang-code');
+      for (var c = 0; c < codes.length; c++) codes[c].textContent = LANG_CODE[lang];
+    }
+    renderSoundButtons();
+    if (modalState) renderModal();
+    renderCurrent();
+  }
+  function renderSoundButtons() {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    var icos = document.querySelectorAll('.snd-ico');
+    for (var i = 0; i < icos.length; i++) icos[i].textContent = sndOn ? '🔊' : '🔇';
+    var btns = document.querySelectorAll('[data-act="sound"]');
+    for (var j = 0; j < btns.length; j++) {
+      if (sndOn) btns[j].classList.remove('off'); else btns[j].classList.add('off');
+      btns[j].setAttribute('aria-label', t(sndOn ? 'sound.on' : 'sound.off'));
+    }
+  }
+  function renderCurrent() {
+    if (!S || S.screen === 'start') { renderStart(); return; }
+    if (S.screen === 'map') renderMap();
+    else if (S.screen === 'region') renderRegion();
+    else if (S.screen === 'battle') renderBattle();
+    else if (S.screen === 'ending') renderEnding();
+  }
+  function showScreen(name) {
+    var ids = ['start', 'map', 'region', 'battle', 'ending'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      if (el) { if (ids[i] === name) el.classList.add('active'); else el.classList.remove('active'); }
+    }
+    if (name === 'start') renderStart();
+    else if (name === 'map') renderMap();
+    else if (name === 'region') renderRegion();
+    else if (name === 'battle') renderBattle();
+    else if (name === 'ending') renderEnding();
+    renderSoundButtons();
+    if (name !== 'battle') stopTimingUI();
+  }
+
+  function renderStart() {
+    var row = $('friendRow');
+    if (row) {
+      var h = '';
+      for (var i = 0; i < FRIENDS.length; i++) {
+        var f = FRIENDS[i];
+        h += '<div class="fchip" style="--fc:' + f.color + '">' +
+          '<span class="ficon"><img src="' + f.icon + '" alt="' + esc(fname(f.id)) + '" draggable="false"></span>' +
+          '<span class="fname">' + esc(fname(f.id)) + '</span>' +
+          '<span class="ftag">' + esc(t('fr.' + f.id)) + '</span></div>';
+      }
+      row.innerHTML = h;
+    }
+    var chips = $('recordChips');
+    if (chips) {
+      var c = '';
+      var any = records.normalCleared || records.hardCleared || records.bestTurns.normal || records.bestTurns.hard;
+      if (!any) c += '<span class="rchip">' + esc(t('s.recNone')) + '</span>';
+      if (records.normalCleared) c += '<span class="rchip">🎉 ' + esc(t('s.recClear')) + '</span>';
+      if (records.hardCleared) c += '<span class="rchip hard">👑 ' + esc(t('s.recHard')) + '</span>';
+      if (records.crown) c += '<span class="rchip gold">🏆 ' + esc(t('s.recCrown')) + '</span>';
+      if (records.bestTurns.normal) c += '<span class="rchip">⚡ ' + esc(tf('s.recTurns', { n: records.bestTurns.normal })) + '</span>';
+      if (records.bestTurns.hard) c += '<span class="rchip hard">⚡ ' + esc(tf('s.recTurns', { n: records.bestTurns.hard })) + '</span>';
+      c += '<span class="rchip">📖 ' + esc(tf('s.recAlbum', { p: albumPct() })) + '</span>';
+      chips.innerHTML = c;
+    }
+    var hb = $('hardBtn'), ht = $('hardTick');
+    if (hb) {
+      if (hardChoice) hb.classList.add('hard-on'); else hb.classList.remove('hard-on');
+      hb.setAttribute('aria-pressed', hardChoice ? 'true' : 'false');
+    }
+    if (ht) { if (hardChoice) ht.classList.remove('hidden'); else ht.classList.add('hidden'); }
+  }
+
+  function renderMap() {
+    if (!S) return;
+    var cleared = 0;
+    for (var c = 0; c < 5; c++) if (S.cleared[c]) cleared++;
+    var prog = $('mapProg'); if (prog) prog.textContent = tf('m.prog', { a: cleared });
+    var nodes = $('mapNodes');
+    if (nodes) {
+      var h = '';
+      for (var i = 0; i < REGIONS.length; i++) {
+        var reg = REGIONS[i];
+        var locked = i >= S.unlocked;
+        var isCleared = !!S.cleared[i];
+        var cls = 'node' + (locked ? ' locked' : (isCleared ? ' cleared' : ' current'));
+        var flag = '';
+        if (isCleared) flag = '<span class="node-flag ' + ((i === 4 && records.crown) ? 'crown' : 'cleared') + '">' + ((i === 4 && records.crown) ? '👑' : '✓') + '</span>';
+        else if (locked) flag = '<span class="node-flag locked">🔒</span>';
+        h += '<button class="' + cls + '" type="button" data-act="region" data-r="' + i + '" style="left:' + reg.pos[0] + '%;top:' + reg.pos[1] + '%;--c:' + (locked ? '#cfc4e0' : reg.color) + '"' + (locked ? ' aria-disabled="true"' : '') + '>' +
+          flag +
+          '<span class="node-ring"><span class="node-emoji">' + reg.emoji + '</span></span>' +
+          '<span class="node-label"><b>' + (i + 1) + '</b>' + esc(t('r.' + i)) + '</span>' +
+          '</button>';
+      }
+      nodes.innerHTML = h;
+    }
+    var path = $('mapPath');
+    if (path) { /* 길 진행 표시는 노드 상태로 충분 */ }
+    var pp = $('mapParty');
+    if (pp) {
+      var hp = '';
+      for (var p = 0; p < S.party.length; p++) {
+        var m = S.party[p], fr = FRIENDS[p];
+        var pct = Math.max(0, Math.round(m.hp / m.maxHp * 100));
+        hp += '<div class="pmini' + (m.hp <= 0 ? ' ko' : '') + '" style="--fc:' + fr.color + '">' +
+          '<span class="av"><img src="' + fr.icon + '" alt="' + esc(fname(fr.id)) + '" draggable="false"></span>' +
+          '<span class="hp"><i class="' + hpCls(pct) + '" style="width:' + pct + '%"></i></span></div>';
+      }
+      pp.innerHTML = hp;
+    }
+    var bagEl = $('mapBag');
+    if (bagEl) {
+      var b = '';
+      for (var k = 0; k < INGREDIENTS.length; k++) {
+        var it = INGREDIENTS[k], cnt = S.bag[it.id] || 0;
+        b += '<div class="bag-chip' + (cnt > 0 ? '' : ' zero') + '"><span>' + it.emoji + '</span><b>' + cnt + '</b></div>';
+      }
+      bagEl.innerHTML = b;
+    }
+    var turnEl = $('dockTurn'); if (turnEl) turnEl.textContent = tf('m.turns', { n: S.turns });
+    var dot = $('craftDot');
+    if (dot) {
+      var can = false;
+      for (var r = 0; r < RECIPES.length; r++) if (canCraft(r)) { can = true; break; }
+      if (can) dot.classList.remove('hidden'); else dot.classList.add('hidden');
+    }
+  }
+
+  function effectText(ch) {
+    var parts = [];
+    if (ch.hp) parts.push('❤️−' + ch.hp);
+    if (ch.heal) parts.push('💚+' + ch.heal);
+    if (ch.healAll) parts.push(t('rg.all') + ' 💚+' + ch.healAll);
+    if (ch.items) { for (var k in ch.items) parts.push(ingEmoji(k) + '×' + ch.items[k]); }
+    return parts.join(' · ');
+  }
+  function renderRegion() {
+    var el = $('regionBody');
+    if (!S || !el) return;
+    var r = S.region, reg = REGIONS[r];
+    var known = !!S.knownWeak[r];
+    var html = '';
+    var bossHp = Math.round(reg.bossHp * (S.hard ? 1.6 : 1));
+    var weakHtml = known
+      ? '<span class="fi"><img src="' + friendById(reg.weak).icon + '" alt=""></span>' + esc(fname(reg.weak))
+      : esc(t('rg.weakUnknown'));
+    html += '<div class="rcard"><div class="rcard-head">' +
+      '<div class="boss-av">' + reg.emoji + '</div>' +
+      '<div class="boss-meta"><h3>' + (r + 1) + '. ' + esc(t('r.' + r)) + '</h3>' +
+      '<div class="sub">' + (S.cleared[r] ? '✅ ' + esc(t('m.cleared')) : '') + '</div></div></div></div>';
+
+    html += '<div class="rcard boss"><div class="rcard-head">' +
+      '<div class="boss-av pulse">' + reg.bossEmoji + '</div>' +
+      '<div class="boss-meta"><h3>' + esc(t('b.' + r)) + '</h3>' +
+      '<div class="sub">' + esc(t('rg.bossHp')) + ' ' + bossHp + '</div></div></div>' +
+      '<div class="chips"><span class="chip weak">' + esc(t('rg.weak')) + ': ' + weakHtml + '</span>';
+    for (var i = 0; i < reg.patterns.length; i++) {
+      var pat = reg.patterns[i];
+      html += '<span class="chip pat">' + PEMO[pat] + ' ' + esc(t('p.' + pat)) + '</span>';
+    }
+    html += '</div>';
+    if (r === 4 && (S.items.sauce || 0) <= 0) {
+      html += '<p class="desc" style="color:#b0382a;font-weight:900">🐽 ' + esc(t('rg.needSauce')) + '</p><div class="missing">';
+      for (var g = 0; g < INGREDIENTS.length; g++) {
+        var it = INGREDIENTS[g], have = S.bag[it.id] || 0;
+        html += '<span class="' + (have >= 1 ? 'ok' : '') + '">' + it.emoji + ' ' + have + '/1</span>';
+      }
+      html += '</div>';
+    }
+    var gate = (r === 4 && (S.items.sauce || 0) <= 0);
+    html += '<div style="margin-top:10px"><button class="big-btn' + (gate ? ' off' : '') + '" type="button" data-act="fight" data-r="' + r + '"' + (gate ? ' disabled' : '') + '>⚔️ ' + esc(t('rg.fight')) + '</button></div></div>';
+
+    if (!S.eventsDone[r]) {
+      html += '<div class="rcard ev"><div class="sec-lab">🎲 ' + esc(t('rg.event')) + '</div><div class="ev-opts">' +
+        '<button class="opt-btn risk" type="button" data-act="evRisk" data-r="' + r + '">' +
+        '<span class="ol"><b>⚔️ ' + esc(t('ev.' + r + '.a')) + '</b><small>' + esc(t('rg.risk')) + '</small></span>' +
+        '<span class="eff">' + esc(effectText(reg.event.risk)) + '</span></button>' +
+        '<button class="opt-btn safe" type="button" data-act="evSafe" data-r="' + r + '">' +
+        '<span class="ol"><b>🛡️ ' + esc(t('ev.' + r + '.b')) + '</b><small>' + esc(t('rg.safe')) + '</small></span>' +
+        '<span class="eff">' + esc(effectText(reg.event.safe)) + '</span></button>' +
+        '</div></div>';
+    } else {
+      html += '<div class="rcard ev"><span class="chip ok">✅ ' + esc(t('rg.eventDone')) + '</span></div>';
+    }
+
+    if (reg.forage > 0) {
+      var left = S.forageLeft[r];
+      var emos = '', names = [];
+      for (var p2 = 0; p2 < reg.pool.length; p2++) { emos += ingEmoji(reg.pool[p2]); names.push(ingName(reg.pool[p2])); }
+      html += '<div class="rcard forage"><div class="sec-lab">🌾 ' + esc(t('rg.forage')) + '</div>' +
+        '<div class="forage-row"><div class="forage-info"><span class="emo">' + emos + '</span>' +
+        '<span>' + esc(names.join(' / ')) + '<small>' + esc(tf('rg.forageLeft', { n: left })) + ' · ❤️ −4</small></span></div>' +
+        '<button class="big-btn sm green" style="width:auto;padding:0 16px" type="button" data-act="forage" data-r="' + r + '"' + (left <= 0 ? ' disabled' : '') + '>' +
+        (left > 0 ? esc(t('rg.forageBtn')) : esc(t('rg.forageDone'))) + '</button></div></div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function logEntryHTML(e) {
+    var s = tf(e.k, e.a);
+    if (e.k === 'log.hit') {
+      var ex = [];
+      ex.push(e.a.grade === 'perfect' ? 'PERFECT' : (e.a.grade === 'good' ? 'GOOD' : 'MISS'));
+      if (e.a.weak) ex.push(t('lg.weak'));
+      if (e.a.crit) ex.push(t('lg.crit'));
+      s += ' [' + ex.join(' ') + ']';
+    }
+    return '<div>' + esc(s) + '</div>';
+  }
+  function renderBattle() {
+    if (!S || !S.battle) return;
+    var B = S.battle, reg = REGIONS[B.region];
+    var bz = $('bossZone');
+    if (bz) {
+      var hpPct = Math.max(0, Math.round(B.boss.hp / B.boss.maxHp * 100));
+      var weak = bossWeakOf(B);
+      var known = !!S.knownWeak[B.region] || (B.region === 4 && bossEnraged() && B.enraged);
+      var st = '';
+      if (bossEnraged()) st += '<span class="st hot">😡 ' + esc(t('bt.enrage')) + '</span>';
+      if (B.boss.shield > 0) st += '<span class="st cool">🛡️ ' + esc(t('bt.shield')) + '</span>';
+      if (B.stun > 0) st += '<span class="st gold">💫 ' + esc(t('bt.stun')) + '</span>';
+      if (B.curse > 0) st += '<span class="st hot">☠️ ' + esc(t('bt.curse')) + ' ×' + B.curse + '</span>';
+      if (B.rage > 0) st += '<span class="st gold">🔥 ' + esc(t('bt.rage')) + ' ×' + B.rage + '</span>';
+      if (B.precision > 0) st += '<span class="st cool">🎯 ' + esc(t('bt.precision')) + '</span>';
+      if (B.critBuff > 0) st += '<span class="st hot">😼 ' + esc(t('bt.crit')) + '</span>';
+      if (B.shield > 0) st += '<span class="st cool">🫧 ' + esc(t('bt.guard')) + '</span>';
+      var pat = reg.patterns[B.boss.pi];
+      var fcls = (pat === 'flame' || pat === 'curse') ? ' warn' : '';
+      var weakTxt = known
+        ? '<span class="chip weak">' + esc(t('rg.weak')) + ': <span class="fi"><img src="' + friendById(weak).icon + '" alt=""></span>' + esc(fname(weak)) + '</span>'
+        : '<span class="chip weak">' + esc(t('rg.weak')) + ': ???</span>';
+      bz.innerHTML = '<div class="boss-top">' +
+        '<div class="boss-av pulse">' + reg.bossEmoji + '</div>' +
+        '<div class="boss-info"><h3>' + esc(t('b.' + B.region)) + ' <small style="font-weight:800;color:#8a63b5">· ' + esc(tf('bt.turn', { n: B.turn })) + '</small></h3>' +
+        '<div class="boss-hp"><i style="width:' + hpPct + '%"></i><span>' + B.boss.hp + ' / ' + B.boss.maxHp + '</span></div>' +
+        '<div class="st-row">' + st + weakTxt + '</div></div></div>' +
+        '<div class="forecast' + fcls + '"><div class="femo">' + PEMO[pat] + '</div>' +
+        '<div class="ftxt"><b>' + esc(t('bt.forecast')) + ': ' + esc(t('p.' + pat)) + '</b><small>' + esc(t('p.' + pat + '.d')) + '</small></div></div>';
+    }
+    var logEl = $('battleLog');
+    if (logEl) {
+      var lg = B.log.slice(-4), lh = '';
+      for (var l = 0; l < lg.length; l++) lh += logEntryHTML(lg[l]);
+      logEl.innerHTML = lh;
+    }
+    var pr = $('battleParty');
+    if (pr) {
+      var ph = '';
+      for (var i = 0; i < S.party.length; i++) {
+        var p = S.party[i], fr = FRIENDS[i];
+        var pct = Math.max(0, Math.round(p.hp / p.maxHp * 100));
+        var cdTxt = p.hp <= 0 ? '💀' : (B.phase === 'timing' || B.phase === 'resolve' ? '…' : (p.cd > 0 ? p.cd : '✓'));
+        var cdCls = (p.hp > 0 && p.cd <= 0 && B.phase === 'choose') ? ' ready' : '';
+        ph += '<button class="fcard' + (i === S.active ? ' active' : '') + (p.hp <= 0 ? ' ko' : '') + '" type="button" data-act="friend" data-i="' + i + '" style="--fc:' + fr.color + '" aria-pressed="' + (i === S.active ? 'true' : 'false') + '">' +
+          '<span class="cd' + cdCls + '">' + cdTxt + '</span>' +
+          '<span class="av"><img src="' + fr.icon + '" alt="' + esc(fname(fr.id)) + '" draggable="false"></span>' +
+          '<span class="fn">' + esc(fname(fr.id)) + '</span>' +
+          '<span class="hp"><i class="' + hpCls(pct) + '" style="width:' + pct + '%"></i></span></button>';
+      }
+      pr.innerHTML = ph;
+    }
+    var az = $('battleActions');
+    if (az) {
+      var f = S.party[S.active], fid = f.id;
+      var canAct = B.phase === 'choose' && !B.outcome;
+      var skillOff = !canAct || f.hp <= 0 || f.cd > 0;
+      var ah = '<div class="act-main">' +
+        '<button class="act-btn primary' + (skillOff ? ' off' : '') + '" type="button" data-act="skill"' + (skillOff ? ' disabled' : '') + '>' +
+        '<span class="em">' + friendById(fid).emoji + '</span><span class="tx"><b>' + esc(t('sk.' + fid)) + '</b>' +
+        '<small>' + (f.cd > 0 ? esc(t('bt.cd') + ' ' + f.cd) : esc(t('sk.' + fid + '.d'))) + '</small></span></button>' +
+        '<button class="act-btn' + (canAct ? '' : ' off') + '" type="button" data-act="basic"' + (canAct ? '' : ' disabled') + '>' +
+        '<span class="em">🥄</span><span class="tx"><b>' + esc(t('act.basic')) + '</b><small>' + esc(t('act.basic.d')) + '</small></span></button>' +
+        '</div><div class="item-row">';
+      var keys = ['soup', 'bubble', 'sauce'];
+      for (var k = 0; k < keys.length; k++) {
+        var ky = keys[k], cnt = S.items[ky] || 0;
+        var ioff = !canAct || cnt <= 0;
+        ah += '<button class="item-btn' + (ky === 'sauce' ? ' sauce' : '') + (ioff ? ' off' : '') + '" type="button" data-act="item-' + ky + '"' + (ioff ? ' disabled' : '') + '>' +
+          '<span class="ie">' + ITEM_EMOJI[ky] + '</span><span>' + esc(t('item.' + ky)) + ' ×' + cnt + '</span></button>';
+      }
+      ah += '</div><div class="hint-line">' + esc(t('bt.hint')) + '</div>';
+      az.innerHTML = ah;
+    }
+    var tw = $('timingWrap');
+    if (tw) { if (B.phase === 'timing') tw.classList.remove('hidden'); else tw.classList.add('hidden'); }
+    var ov = $('battleOver');
+    if (B.outcome) showBattleOver();
+    else if (ov) { ov.classList.add('hidden'); ov.innerHTML = ''; }
+  }
+  function showBattleOver() {
+    var B = S.battle, el = $('battleOver');
+    if (!el) return;
+    var win = B.outcome === 'win';
+    var final = B.region === 4;
+    var html = '';
+    if (win) {
+      var title = final ? t('bt.finalWin') : t('bt.victory');
+      var em = final ? (S.hard ? '👑' : '🐽') : '🎉';
+      var sub = final ? t(S.hard ? 'bt.winHard' : 'bt.winNormal') : t('bt.clearDesc');
+      html += '<div class="ov-card"><div class="ov-em">' + em + '</div><h3>' + esc(title) + '</h3><p>' + esc(sub) + '</p>';
+      if (B.reward && B.reward.length) {
+        html += '<div class="reward"><span>🎁 ' + esc(t('bt.reward')) + '</span>';
+        for (var i = 0; i < B.reward.length; i++) html += '<span>' + esc(B.reward[i]) + '</span>';
+        html += '</div>';
+      }
+      if (B.unlockedNew) html += '<div class="reward"><span>🗺 ' + esc(t('bt.unlock')) + '</span></div>';
+      html += '<div class="ov-btns">';
+      if (final) html += '<button class="big-btn" type="button" data-act="ending">🐽 ' + esc(t('bt.seeEnding')) + '</button>';
+      else html += '<button class="big-btn green" type="button" data-act="tomap">🗺 ' + esc(t('bt.tomap')) + '</button>' +
+        '<button class="big-btn sm mint" type="button" data-act="toregion">' + esc(t('bt.toregion')) + '</button>';
+      html += '</div></div>';
+    } else {
+      html += '<div class="ov-card"><div class="ov-em">💫</div><h3>' + esc(t('bt.defeat')) + '</h3>' +
+        '<p>' + esc(t('bt.koAll')) + '<br>' + esc(t('bt.tryAgain')) + '</p><div class="ov-btns">' +
+        '<button class="big-btn" type="button" data-act="retry">🔁 ' + esc(t('bt.retry')) + '</button>' +
+        '<button class="big-btn sm mint" type="button" data-act="tomap">' + esc(t('bt.tomap')) + '</button>' +
+        '</div></div>';
+    }
+    el.innerHTML = html;
+    el.classList.remove('hidden');
+  }
+
+  function renderEnding() {
+    var el = $('endingBody');
+    if (!el) return;
+    var hard = !!(S && S.ending && S.ending.hard);
+    var turns = (S && S.ending) ? S.ending.turns : 0;
+    var pct = albumPct();
+    var html = '<div class="e-badge">✦ EGGPiG ✦</div>' +
+      '<div class="e-hero">' + (hard ? '<span class="e-crown" aria-hidden="true">👑</span>' : '') +
+      '<img src="hero-pig-nose-quest.png" alt="돼지코를 되찾은 에그피그" draggable="false"></div>' +
+      '<h2 class="e-title">' + esc(t(hard ? 'e.hardTitle' : 'e.title')) + '</h2>' +
+      '<p class="e-sub">' + esc(t(hard ? 'e.hardSub' : 'e.sub')) + '</p>' +
+      '<div class="e-chips">' +
+      '<span class="' + (hard ? 'gold' : '') + '">' + (hard ? '👑 ' + esc(t('e.hardBadge')) : '🏁 ' + esc(t('e.clearBadge'))) + '</span>' +
+      (records.crown ? '<span class="gold">🏆 ' + esc(t('e.crown')) + '</span>' : '') +
+      '<span>⚡ ' + esc(tf('e.stats', { n: turns, p: pct })) + '</span>' +
+      '</div><div class="e-friends">';
+    for (var i = 0; i < FRIENDS.length; i++) {
+      html += '<span class="ef" style="--fc:' + FRIENDS[i].color + '"><img src="' + FRIENDS[i].icon + '" alt="' + esc(fname(FRIENDS[i].id)) + '"></span>';
+    }
+    html += '</div><div class="e-btns">' +
+      '<button class="big-btn" type="button" data-act="endingAgain">🔁 ' + esc(t('e.again')) + '</button>' +
+      '<a class="big-btn sm mint" href="../../games/">← ' + esc(t('e.games')) + '</a>' +
+      '</div>';
+    el.innerHTML = html;
+  }
+
+  /* ============================================================
+     모달 (조합소 · 도감)
+     ============================================================ */
+  function openModal(type) {
+    modalState = { type: type };
+    renderModal();
+    var el = $('modal');
+    if (el) el.classList.remove('hidden');
+    sfx('click');
+  }
+  function closeModal() {
+    modalState = null;
+    var el = $('modal');
+    if (el) { el.classList.add('hidden'); el.innerHTML = ''; }
+  }
+  function renderModal() {
+    var el = $('modal');
+    if (!el) return;
+    if (!modalState) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+    var html = '';
+    if (modalState.type === 'craft') {
+      html += '<div class="modal-card"><div class="modal-head"><h3>' + esc(t('rc.title')) + '</h3><button class="modal-close" type="button" data-act="close" aria-label="' + esc(t('nav.back')) + '">✕</button></div>';
+      for (var i = 0; i < RECIPES.length; i++) {
+        var rc = RECIPES[i], ok = canCraft(i);
+        html += '<div class="recipe"><div class="rem">' + rc.emoji + '</div><div class="rmid"><b>' + esc(t('rc.' + rc.id)) + '</b><small>' + esc(t('rc.' + rc.id + '.d')) + '</small><div class="rneed">';
+        for (var k in rc.need) {
+          var have = (S && S.bag[k]) || 0, need = rc.need[k];
+          html += '<span class="' + (have >= need ? '' : 'lack') + '">' + ingEmoji(k) + ' ' + have + '/' + need + '</span>';
+        }
+        html += '</div></div><button class="craft-btn" type="button" data-act="craftR" data-i="' + i + '"' + (ok ? '' : ' disabled') + '>' + esc(ok ? t('rc.craft') : t('rc.lack')) + '</button></div>';
+      }
+      html += '</div>';
+    } else {
+      html += '<div class="modal-card"><div class="modal-head"><h3>' + esc(t('al.title')) + '</h3><button class="modal-close" type="button" data-act="close" aria-label="' + esc(t('nav.back')) + '">✕</button></div>' +
+        '<div class="album-rate">' + esc(tf('al.rate', { p: albumPct() })) + '</div>' +
+        '<div class="album-sec">' + esc(t('al.ing')) + '</div><div class="album-grid">';
+      for (var a = 0; a < INGREDIENTS.length; a++) {
+        var it = INGREDIENTS[a], own = !!records.collection[it.id];
+        html += '<div class="al-item' + (own ? '' : ' miss') + '"><div class="ae">' + (own ? it.emoji : '❓') + '</div><b>' + esc(own ? ingName(it.id) : t('al.miss')) + '</b><small>' + esc(own ? t('al.got') : '') + '</small></div>';
+      }
+      html += '</div><div class="album-sec">' + esc(t('al.rec')) + '</div><div class="album-grid">';
+      for (var r = 0; r < RECIPES.length; r++) {
+        var rc2 = RECIPES[r], own2 = !!records.recipes[rc2.id];
+        html += '<div class="al-item' + (own2 ? '' : ' miss') + '"><div class="ae">' + (own2 ? rc2.emoji : '❓') + '</div><b>' + esc(own2 ? t('rc.' + rc2.id) : t('al.miss')) + '</b><small>' + esc(own2 ? t('al.got') : '') + '</small></div>';
+      }
+      html += '</div></div>';
+    }
+    el.innerHTML = html;
+  }
+
+  /* ============================================================
+     타이밍 바 UI
+     ============================================================ */
+  var timing = { on: false, pos: 0, dir: 1, raf: 0, last: 0, speed: 1.1 };
+  function startTimingUI() {
+    var B = S && S.battle;
+    if (!B) return;
+    var zw = zoneWidth();
+    var wrap = $('timingWrap'), gold = $('timingGold'), marker = $('timingMarker');
+    if (!wrap) return;
+    wrap.classList.remove('hidden');
+    if (gold) { gold.style.left = ((0.5 - zw / 2) * 100) + '%'; gold.style.width = (zw * 100) + '%'; }
+    timing.on = true; timing.pos = 0; timing.dir = 1; timing.last = 0;
+    timing.speed = (S.hard ? 1.35 : 1.1) * (B.curse > 0 ? 1.35 : 1);
+    if (marker) marker.style.left = '0%';
+    if (typeof requestAnimationFrame === 'function') {
+      var step = function (ts) {
+        if (!timing.on) return;
+        if (!timing.last) timing.last = ts;
+        var dt = Math.min(0.05, Math.max(0, (ts - timing.last) / 1000));
+        timing.last = ts;
+        timing.pos += timing.dir * timing.speed * dt;
+        if (timing.pos >= 1) { timing.pos = 1; timing.dir = -1; }
+        if (timing.pos <= 0) { timing.pos = 0; timing.dir = 1; }
+        if (marker) marker.style.left = (timing.pos * 100) + '%';
+        timing.raf = requestAnimationFrame(step);
+      };
+      timing.raf = requestAnimationFrame(step);
+    }
+  }
+  function stopTimingUI() {
+    timing.on = false;
+    if (timing.raf && typeof cancelAnimationFrame === 'function') { try { cancelAnimationFrame(timing.raf); } catch (e) {} }
+    timing.raf = 0;
+    var wrap = $('timingWrap');
+    if (wrap) wrap.classList.add('hidden');
+  }
+  function beginTiming() {
+    var B = S && S.battle;
+    if (!B) return;
+    B.phase = 'timing';
+    startTimingUI();
+  }
+  function onTap() {
+    if (!timing.on) return;
+    var pos = timing.pos;
+    sfx('tap');
+    resolveTiming(pos);
+    if (S && S.battle) renderBattle();
+  }
+  function toggleSound() {
+    sndOn = !sndOn;
+    saveSound();
+    renderSoundButtons();
+    if (sndOn) sfx('click');
+  }
+  function toggleHard() {
+    hardChoice = !hardChoice;
+    sfx('click');
+    renderStart();
+  }
+  function fadeTo(fn) {
+    var f = $('fade');
+    if (f && typeof setTimeout === 'function') {
+      f.classList.add('show');
+      setTimeout(function () { fn(); f.classList.remove('show'); }, 170);
+    } else fn();
+  }
+  function beginRun() {
+    sfx('click');
+    fadeTo(function () {
+      newRun(hardChoice);
+      showScreen('map');
+      toast(t('m.story'));
+    });
+  }
+  function goHome() {
+    if (S) { S.battle = null; S.screen = 'start'; }
+    S = null;
+    closeModal();
+    showScreen('start');
+  }
+
+  /* ============================================================
+     입력 처리 (이벤트 위임)
+     ============================================================ */
+  function handleAct(act, el) {
+    var r = el && el.getAttribute ? +(el.getAttribute('data-r') || 0) : 0;
+    var i = el && el.getAttribute ? +(el.getAttribute('data-i') || 0) : 0;
+    if (act === 'lang') { setLang(LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]); sfx('click'); return; }
+    if (act === 'sound') { toggleSound(); return; }
+    if (act === 'start') { beginRun(); return; }
+    if (act === 'hard') { toggleHard(); return; }
+    if (act === 'home') { goHome(); return; }
+    if (act === 'map') { if (S) { S.battle = null; S.screen = 'map'; } closeModal(); showScreen('map'); sfx('click'); return; }
+    if (act === 'region') {
+      if (openRegion(r)) { sfx('click'); showScreen('region'); }
+      else toast(t('m.unlockHint'));
+      return;
+    }
+    if (act === 'craft') { openModal('craft'); return; }
+    if (act === 'album') { openModal('album'); return; }
+    if (act === 'close') { closeModal(); sfx('click'); return; }
+    if (act === 'craftR') {
+      if (craft(i)) {
+        toast('✨ ' + t('rc.done') + ' · ' + t('rc.' + RECIPES[i].id));
+        renderModal();
+        if (S && S.screen === 'map') renderMap();
+        if (S && S.screen === 'region') renderRegion();
+      } else toast(t('rc.lack'));
+      return;
+    }
+    if (act === 'evRisk') { if (doEvent(r, true)) { sfx('heal'); toast('🎲 ' + t('ev.' + r + '.a')); renderRegion(); } return; }
+    if (act === 'evSafe') { if (doEvent(r, false)) { sfx('heal'); toast('🛡️ ' + t('ev.' + r + '.b')); renderRegion(); } return; }
+    if (act === 'forage') {
+      var got = doForage(r);
+      if (got) { sfx('steal'); toast('🌾 ' + tf('rg.foraged', { i: ingName(got) })); renderRegion(); }
+      else toast(t('rg.forageDone'));
+      return;
+    }
+    if (act === 'fight') {
+      if (startBattle(r)) { closeModal(); sfx('click'); showScreen('battle'); }
+      else toast(t('rg.needSauce'));
+      return;
+    }
+    if (act === 'friend') { if (switchFriend(i)) { sfx('click'); renderBattle(); } return; }
+    if (act === 'skill') { if (useSkill()) renderBattle(); return; }
+    if (act === 'basic') { if (useBasic()) renderBattle(); return; }
+    if (act === 'item-soup') { if (useItem('soup')) renderBattle(); return; }
+    if (act === 'item-bubble') { if (useItem('bubble')) renderBattle(); return; }
+    if (act === 'item-sauce') { if (useItem('sauce')) renderBattle(); return; }
+    if (act === 'tap') { onTap(); return; }
+    if (act === 'flee') { flee(); if (S) showScreen('map'); return; }
+    if (act === 'retry') { if (retry()) { sfx('click'); renderBattle(); } return; }
+    if (act === 'tomap') { leaveBattleToMap(); showScreen('map'); sfx('click'); return; }
+    if (act === 'toregion') { S.battle = null; S.screen = 'region'; showScreen('region'); sfx('click'); return; }
+    if (act === 'ending') { if (S) { S.screen = 'ending'; showScreen('ending'); } sfx('win'); return; }
+    if (act === 'endingAgain') { goHome(); return; }
+  }
+  function onClick(ev) {
+    var el = (ev && ev.target && ev.target.closest) ? ev.target.closest('[data-act]') : null;
+    if (!el) return;
+    handleAct(el.getAttribute('data-act'), el);
+  }
+  function onKey(ev) {
+    if (!ev) return;
+    if (ev.key === ' ' || ev.code === 'Space') {
+      if (timing.on) { ev.preventDefault(); onTap(); }
+    }
+  }
+
+  /* ============================================================
+     언어 로드 · 초기화
+     ============================================================ */
+  function loadLang() {
+    var l = null;
+    try { l = localStorage.getItem(LANG_KEY); } catch (e) {}
+    if (LANGS.indexOf(l) < 0) {
+      var nv = (typeof navigator !== 'undefined' && navigator && navigator.language) ? String(navigator.language).toLowerCase() : 'ko';
+      if (nv.indexOf('ko') === 0) l = 'ko';
+      else if (nv.indexOf('ja') === 0) l = 'ja';
+      else l = 'en';
+    }
+    lang = l;
+  }
+  function setLang(l) {
+    if (LANGS.indexOf(l) < 0) return;
+    lang = l;
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    applyLang();
+  }
+  loadLang();
+
+  function init() {
+    var app = $('app');
+    if (app && app.addEventListener) app.addEventListener('click', onClick);
+    if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('keydown', onKey);
+    applyLang();
+    renderSoundButtons();
+    renderStart();
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  } else { init(); }
+
+  /* ============================================================
+     디버그 · 검증 API (window.__d05)
+     ============================================================ */
+  if (typeof window !== 'undefined') {
+    window.__d05 = {
+      t: t, tf: tf, setLang: setLang, getLang: function () { return lang; },
+      newRun: newRun, state: function () { return S; }, records: function () { return records; },
+      albumPct: albumPct, canCraft: canCraft, craft: craft,
+      openRegion: openRegion, doEvent: doEvent, doForage: doForage,
+      startBattle: startBattle, switchFriend: switchFriend,
+      useSkill: useSkill, useBasic: useBasic, useItem: useItem, resolveTiming: resolveTiming,
+      onTap: onTap, flee: flee, retry: retry, leaveBattleToMap: leaveBattleToMap,
+      zoneWidth: zoneWidth, timingResult: timingResult, bossWeak: function () { return bossWeakOf(S && S.battle); },
+      bossEnraged: bossEnraged, setRnd: function (fn) { if (S) S.rnd = fn; },
+      render: function () { renderCurrent(); }, showScreen: showScreen, openModal: openModal, closeModal: closeModal,
+      handleAct: function (act, r, i) { handleAct(act, { getAttribute: function (k) { return k === 'data-r' ? String(r || 0) : (k === 'data-i' ? String(i || 0) : null); } }); },
+      setHardChoice: function (v) { hardChoice = !!v; },
+      FRIENDS: FRIENDS, SKILLS: SKILLS, INGREDIENTS: INGREDIENTS, RECIPES: RECIPES, REGIONS: REGIONS, I18N: I18N
+    };
+  }
+})();
+</script>
+</body>
+</html>
