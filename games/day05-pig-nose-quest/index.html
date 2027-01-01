@@ -118,8 +118,8 @@ a{color:inherit;text-decoration:none}
 #start .friends-title{font-size:clamp(10px,2.7vw,11.5px);font-weight:900;color:#6a4598;letter-spacing:-.01em}
 #start .friend-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%}
 #start .fchip{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:14px;border:1.5px solid rgba(138,92,240,.24);background:rgba(255,252,246,.78);box-shadow:0 3px 8px rgba(90,40,140,.1)}
-#start .fchip .ficon{width:clamp(32px,9.6vw,40px);height:clamp(32px,9.6vw,40px);flex:none;position:relative;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff 0%,var(--fc,#ffd9e4) 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),0 2px 5px rgba(90,40,140,.18);display:grid;place-items:center}
-#start .fchip .ficon img{width:86%;height:86%;object-fit:contain;display:block;filter:drop-shadow(0 2px 2px rgba(90,40,120,.25));pointer-events:none}
+#start .fchip .ficon{width:clamp(32px,9.6vw,40px);height:clamp(32px,9.6vw,40px);flex:none;position:relative;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff 0%,var(--fc,#ffd9e4) 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),0 2px 5px rgba(90,40,140,.18);display:grid;place-items:center}
+#start .fchip .ficon img{position:absolute;left:7%;top:7%;width:86%;height:86%;object-fit:contain;display:block;filter:drop-shadow(0 2px 2px rgba(90,40,120,.25));pointer-events:none}
 #start .fchip .fname{max-width:100%;font-size:clamp(8.5px,2.4vw,10.5px);font-weight:900;color:#4d2f74;line-height:1.2;letter-spacing:-.02em;text-align:center;white-space:nowrap}
 #start .fchip .ftag{max-width:100%;min-height:2.3em;font-size:clamp(7px,2vw,8px);font-weight:800;color:#8a63b5;line-height:1.15;white-space:normal;text-align:center;word-break:normal;overflow-wrap:anywhere;text-wrap:balance}
 #start .record-chips{margin-top:6px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:26px;padding:0 6px}
