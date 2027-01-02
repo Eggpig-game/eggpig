@@ -1690,7 +1690,7 @@ a{color:inherit;text-decoration:none}
       else if (rs.hard) line3 = t('sl.crown') + ' · ' + tf('sl.best', { s: rs.hardBest });
       else if (rs.cleared) line3 = t('sl.cleared') + ' · ' + tf('sl.best', { s: rs.best });
       else line3 = best ? tf('sl.best', { s: best }) : t('sl.none');
-      var flag = locked ? '🔒' : (rs.cleared ? '✓' : '▶');
+      var flag = locked ? '' : (rs.cleared ? '✓' : '▶');
       html += '<button class="' + cls + '" type="button" data-act="stage" data-i="' + i + '"' + (locked ? ' disabled aria-disabled="true"' : '') + ' style="--c:' + st.color + '">' +
         '<span class="semo" aria-hidden="true">' + emo + '</span>' +
         '<span class="sinfo"><b>' + (i + 1) + '. ' + esc(t(st.nameKey)) + '</b><small>' + esc(line2) + '</small><em>' + esc(line3) + '</em></span>' +
